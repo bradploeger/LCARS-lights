@@ -149,6 +149,10 @@ It appears in the web page automatically.
 * **Can't reach `.local`:** use the IP address; some Android versions don't resolve `.local` names.
 * **See errors:** connect with Thonny and press Stop/Run to see the console output.
 
+## License
+
+The code is released under the [MIT License](LICENSE). The license covers this project's code only; it grants no rights to any Star Trek or LCARS trademarks.
+
 ## Legal
 
 STAR TREK ® and related marks are trademarks of CBS Studios Inc. All rights reserved.
