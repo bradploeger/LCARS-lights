@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+state.json
+presets.json
+.DS_Store

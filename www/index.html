@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>LCARS LIGHTS</title>
+<!-- STAR TREK ® and related marks are trademarks of CBS Studios Inc. All rights reserved. LCARS-lights is in no way affiliated with CBS Studios Inc. LCARS was designed by graphic artist Michael Okuda. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --side:180px; --arm:26px; --gap:6px; --r-out:90px; --r-in:40px;
+  --bg:#000; --font:'Antonio','Arial Narrow','Roboto Condensed','Helvetica Neue',sans-serif;
+}
+/* ---------- themes (palettes inspired by thelcars.com theme set) ---------- */
+body.tng        {--a1:#ff9900;--a2:#cc99cc;--a3:#9999ff;--a4:#ffcc99;--a5:#cc6666;--a6:#ff9966;--hi:#ffcc99;--txt:#ff9900}
+body.lower-decks{--a1:#ffa31a;--a2:#e8462e;--a3:#ffd36b;--a4:#5c7cff;--a5:#c58cf0;--a6:#ffe0b0;--hi:#ffd36b;--txt:#ffa31a}
+body.ld-padd    {--a1:#f7b04a;--a2:#6fa7ff;--a3:#ff7a45;--a4:#ffe2a8;--a5:#9b8cff;--a6:#c9d6ff;--hi:#ffe2a8;--txt:#f7b04a}
+body.picard     {--a1:#6f9ae3;--a2:#2b52a5;--a3:#b4cbf0;--a4:#e8a23a;--a5:#d45a3a;--a6:#8ea9d6;--hi:#b4cbf0;--txt:#8ea9d6}
+body.nemesis    {--a1:#3d6eff;--a2:#7aa2ff;--a3:#a9cbff;--a4:#1f3f8f;--a5:#dbe6ff;--a6:#ff8844;--hi:#a9cbff;--txt:#7aa2ff}
+body.voyager    {--a1:#ff9966;--a2:#cc6699;--a3:#9999cc;--a4:#ffcc99;--a5:#cc9966;--a6:#6688cc;--hi:#ffcc99;--txt:#ff9966}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--font);text-transform:uppercase;letter-spacing:.04em}
+body{padding:10px 10px 30px;min-height:100vh}
+button,input,select{font-family:inherit;text-transform:uppercase;letter-spacing:.05em}
+.wrap{max-width:1400px;margin:0 auto}
+
+/* ---------- frame: top ---------- */
+.frame{display:grid;grid-template-columns:var(--side) 1fr}
+.side{display:flex;flex-direction:column;gap:var(--gap)}
+.blk{color:#000;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 10px 4px;font-size:1.05rem;min-height:44px;border:0;text-align:right;line-height:1}
+.blk.big{min-height:90px}
+button.blk{cursor:pointer;width:100%;transition:filter .15s}
+button.blk:hover{filter:brightness(1.2)}
+button.blk.active{background:var(--hi)!important}
+.elbow{position:relative;height:var(--r-out);margin-right:-70px;z-index:1}
+.elbow::after{content:"";position:absolute;right:0;width:70px;background:var(--bg)}
+.elbow.down{border-bottom-left-radius:var(--r-out)}
+.elbow.down::after{top:0;height:calc(100% - var(--arm));border-bottom-left-radius:var(--r-in)}
+.elbow.up{border-top-left-radius:var(--r-out)}
+.elbow.up::after{bottom:0;height:calc(100% - var(--arm));border-top-left-radius:var(--r-in)}
+.elbow span{position:absolute;left:12px;color:#000;font-size:.95rem}
+.elbow.down span{top:8px}.elbow.up span{bottom:8px}
+
+.head{display:flex;flex-direction:column;justify-content:space-between;padding-left:76px;min-width:0}
+.title{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:4px 0 10px}
+.title h1{margin:0;font-size:clamp(2rem,6vw,4rem);line-height:.9;color:var(--txt);font-weight:700;text-align:right}
+.title h1 small{display:block;font-size:.32em;color:var(--hi);letter-spacing:.2em;margin-top:6px}
+.data{display:grid;grid-template-columns:repeat(4,auto);gap:2px 14px;font-size:.95rem;color:var(--a3)}
+.data b{color:var(--a1);font-weight:400}
+.data i{font-style:normal;color:var(--a6)}
+.bars{display:flex;gap:var(--gap);height:var(--arm)}
+.bars div{flex:1}
+.bars .cap{flex:0 0 26px;border-radius:0 13px 13px 0}
+.bars.top{align-self:stretch}
+
+/* ---------- frame: main ---------- */
+.frame.main{margin-top:8px}
+.main .side .fill{flex:1;min-height:40px}
+.main .side .end{min-height:30px}
+.body{padding-left:76px;min-width:0;display:flex;flex-direction:column}
+.content{padding:22px 0 0 0}
+
+/* ---------- sections ---------- */
+section{margin-bottom:34px;scroll-margin-top:10px}
+.sh{display:flex;align-items:center;gap:var(--gap);margin-bottom:16px}
+.sh .cap-l{width:26px;height:26px;border-radius:13px 0 0 13px;background:var(--a1)}
+.sh .ln{height:26px;flex:0 0 40px;background:var(--a1)}
+.sh h2{margin:0 8px;font-size:1.6rem;font-weight:400;color:var(--a1);white-space:nowrap}
+.sh .rest{height:26px;flex:1;min-width:20px;overflow:hidden;white-space:nowrap;background:var(--a1);border-radius:0 13px 13px 0;opacity:.85}
+.sh .num{color:#000;font-size:.9rem;padding:0 10px;display:flex;align-items:center;justify-content:flex-end}
+
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{border:0;border-radius:999px;color:#000;background:var(--a3);padding:0 22px;height:46px;min-width:120px;font-size:1.05rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:flex-end;transition:filter .15s,transform .05s}
+.pill:hover{filter:brightness(1.18)}
+.pill:active{transform:scale(.97)}
+.pill.sm{height:36px;min-width:80px;font-size:.9rem;padding:0 14px}
+.pill.half-l{border-radius:999px 0 0 999px}
+.pill.half-r{border-radius:0 999px 999px 0}
+.pill.sq{border-radius:0}
+
+/* power */
+.power{display:flex;gap:var(--gap);align-items:stretch;margin-bottom:22px;flex-wrap:wrap}
+#pwr{height:96px;min-width:min(420px,100%);font-size:2rem;justify-content:space-between;padding:0 34px;background:var(--a5)}
+#pwr .dot{width:22px;height:22px;border-radius:50%;background:#000;box-shadow:inset 0 0 0 4px rgba(0,0,0,.4)}
+body.lit #pwr{background:var(--a1)}
+body.lit #pwr .dot{animation:blinkdot 1.6s infinite}
+@keyframes blinkdot{50%{opacity:.25}}
+.now{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 10px}
+.now .lbl{color:var(--a3);font-size:.9rem}
+.now .val{font-size:2rem;color:var(--hi);line-height:1}
+
+/* sliders */
+.sl{display:grid;grid-template-columns:150px 1fr 64px;align-items:center;gap:10px;margin:12px 0}
+.sl label{background:var(--a2);color:#000;height:36px;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;border-radius:18px 0 0 18px}
+.sl output{color:var(--hi);font-size:1.4rem;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:16px;background:linear-gradient(90deg,var(--a1) var(--p,50%),#222 var(--p,50%))}
+input[type=range]::-moz-range-track{height:16px;background:linear-gradient(90deg,var(--a1) var(--p,50%),#222 var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:36px;margin-top:-10px;border-radius:8px;background:var(--hi);border:4px solid #000;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:28px;height:30px;border-radius:8px;background:var(--hi);border:4px solid #000;cursor:pointer}
+.hint{color:var(--a6);font-size:.85rem;margin:2px 0 0 160px;opacity:.8;text-transform:none;letter-spacing:.02em}
+
+/* colours */
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:18px}
+.slot{display:grid;grid-template-columns:1fr;gap:var(--gap);cursor:pointer;transition:opacity .2s}
+.slot .tag{background:var(--a4);color:#000;height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-radius:16px 16px 0 0}
+.slot.sel .tag{background:var(--hi)}
+.slot.sel .tag::after{content:"◀ ACTIVE"}
+.slot .sw{position:relative;height:84px;border:4px solid #111}
+.slot .sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0}
+.slot .hex{display:flex;gap:var(--gap)}
+.slot .hex input{flex:1;min-width:0;height:34px;background:#111;border:0;border-bottom:3px solid var(--a4);color:var(--hi);font-size:1.1rem;padding:0 10px}
+.slot.unused{opacity:.32}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+.swatches button{height:40px;border:0;cursor:pointer;border-radius:4px}
+.swatches button:hover{outline:3px solid var(--hi);outline-offset:1px}
+.subh{color:var(--a3);margin:18px 0 8px;font-size:1rem}
+
+/* patterns */
+.cats{margin-bottom:16px}
+.cats .pill{min-width:0;background:var(--a6)}
+.cats .pill.on{background:var(--hi)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.pat{border:0;height:52px;color:#000;cursor:pointer;font-size:1rem;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 14px 6px;border-radius:0 26px 26px 0;transition:filter .15s}
+.pat:nth-child(4n+1){background:var(--a3)}
+.pat:nth-child(4n+2){background:var(--a2)}
+.pat:nth-child(4n+3){background:var(--a4)}
+.pat:nth-child(4n){background:var(--a6)}
+.pat:hover{filter:brightness(1.2)}
+.pat.on{background:var(--hi)!important;outline:3px solid var(--a1);outline-offset:-3px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{filter:brightness(.75)}}
+.catlbl{grid-column:1/-1;color:var(--a1);font-size:1.1rem;margin:10px 0 0;border-bottom:3px solid var(--a1);padding-bottom:2px}
+
+/* presets */
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.pre{display:flex;flex-direction:column;gap:var(--gap)}
+.pre .nm{display:flex;gap:var(--gap);align-items:stretch}
+.pre .id{background:var(--a2);color:#000;width:50px;display:flex;align-items:center;justify-content:center;border-radius:20px 0 0 20px;font-size:1.1rem}
+.pre input{flex:1;min-width:0;height:40px;background:#111;border:0;border-bottom:3px solid var(--a2);color:var(--hi);font-size:1.05rem;padding:0 10px}
+.pre .chips{display:flex;height:12px;gap:3px}
+.pre .chips span{flex:1}
+.pre .acts{display:flex;gap:var(--gap)}
+.pre .acts .pill{flex:1;min-width:0}
+.pre.empty input{color:#666}
+
+/* system */
+.readout{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;margin-bottom:20px}
+.readout div{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #222;padding:6px 0}
+.readout span{color:var(--a3)}
+.readout b{color:var(--hi);font-weight:400;text-align:right}
+.api{color:var(--a6);text-transform:none;letter-spacing:0;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;line-height:1.7;background:#0b0b0b;border-left:6px solid var(--a2);padding:10px 14px;overflow-x:auto}
+
+/* link-loss + red alert */
+#offline{display:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--a5);color:#000;padding:10px 26px;border-radius:999px;font-size:1.1rem;z-index:9}
+body.lost #offline{display:block;animation:pulse 1s infinite}
+body.alert .head h1{color:#ff2a2a;animation:pulse .8s infinite}
+body.alert .bars div{background:#cc2222!important}
+
+.legal{max-width:1400px;margin:26px auto 0;padding-left:calc(var(--side) + 76px);color:#8a8a8a;font-size:.8rem;line-height:1.6;text-transform:none;letter-spacing:.02em}
+@media (max-width:760px){.legal{padding-left:0}}
+/* small screens */
+@media (max-width:760px){
+  :root{--side:84px;--r-out:60px;--r-in:26px;--arm:20px}
+  .blk{font-size:.8rem;padding:0 6px 3px;min-height:40px}
+  .elbow{margin-right:-40px}.elbow::after{width:40px}
+  .head,.body{padding-left:46px}
+  .data{grid-template-columns:repeat(2,auto);font-size:.8rem}
+  .title{flex-direction:column-reverse;align-items:flex-end}
+  .sl{grid-template-columns:1fr 56px;gap:4px 10px}
+  .sl label{grid-column:1/-1;height:30px;border-radius:15px 0 0 15px}
+  .sh h2{font-size:1.2rem;margin:0 4px}.sh .num{font-size:0}
+  .elbow span{font-size:.7rem;left:8px}
+  .now{padding:0}.now .val{font-size:1.6rem}
+  .hint{margin-left:0}
+  #pwr{height:72px;font-size:1.35rem;width:100%;padding:0 22px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .pat{font-size:.9rem;height:46px}
+}
+</style>
+</head>
+<body class="lower-decks">
+<div class="wrap">
+
+<!-- ================= TOP FRAME ================= -->
+<div class="frame top">
+  <div class="side">
+    <div class="blk big" style="background:var(--a3)">LCARS <span id="sd1">47</span></div>
+    <div class="blk" style="background:var(--a2)" id="ipblk">0.0.0.0</div>
+    <div class="elbow down" style="background:var(--a1)"><span>ILLUM-01</span></div>
+  </div>
+  <div class="head">
+    <div class="title">
+      <div class="data">
+        <b>STARDATE</b><i id="stardate">00000.0</i><b>FPS</b><i id="fps">--</i>
+        <b>NODE</b><i id="host">LCARS-LIGHTS</i><b>LOAD</b><i id="ma">--</i>
+        <b>EMITTERS</b><i id="leds">--</i><b>UPTIME</b><i id="up">--</i>
+      </div>
+      <h1>LCARS LIGHTS<small>ILLUMINATION CONTROL SYSTEM</small></h1>
+    </div>
+    <div class="bars">
+      <div style="background:var(--a1);flex:3"></div>
+      <div style="background:var(--a4);flex:1"></div>
+      <div style="background:var(--a2);flex:5"></div>
+      <div style="background:var(--a3);flex:1"></div>
+      <div class="cap" style="background:var(--a1)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MAIN FRAME ================= -->
+<div class="frame main">
+  <div class="side">
+    <div class="elbow up" style="background:var(--a2)"><span id="sd2">02-1701</span></div>
+    <button class="blk nav" data-go="s-ctrl" style="background:var(--a3)">CONTROL</button>
+    <button class="blk nav" data-go="s-col" style="background:var(--a4)">COLORS</button>
+    <button class="blk nav" data-go="s-pat" style="background:var(--a6)">PATTERNS</button>
+    <button class="blk nav" data-go="s-pre" style="background:var(--a3)">PRESETS</button>
+    <button class="blk nav" data-go="s-sys" style="background:var(--a5)">SYSTEM</button>
+    <div class="blk fill" style="background:var(--a1)"><span id="sd3">04-7</span></div>
+    <div class="blk end" style="background:var(--a4)"></div>
+  </div>
+  <div class="body">
+    <div class="bars">
+      <div style="background:var(--a2);flex:2"></div>
+      <div style="background:var(--a5);flex:1"></div>
+      <div style="background:var(--a4);flex:6"></div>
+      <div style="background:var(--a1);flex:1"></div>
+      <div class="cap" style="background:var(--a3)"></div>
+    </div>
+    <div class="content">
+
+      <!-- CONTROL -->
+      <section id="s-ctrl">
+        <div class="sh"><div class="cap-l"></div><h2>MAIN CONTROL</h2><div class="rest num">01</div></div>
+        <div class="power">
+          <button class="pill" id="pwr"><span class="dot"></span><span id="pwrtxt">STANDBY</span></button>
+          <div class="now"><span class="lbl">ACTIVE PATTERN</span><span class="val" id="curpat">--</span>
+            <div class="row" style="margin-top:8px">
+              <button class="pill sm half-l" id="prev" style="background:var(--a4)">◀ PREV</button>
+              <button class="pill sm half-r" id="next" style="background:var(--a4)">NEXT ▶</button>
+            </div>
+          </div>
+        </div>
+        <div class="sl"><label for="bri">BRIGHTNESS</label><input type="range" id="bri" min="1" max="255"><output id="bri_o">-</output></div>
+        <div class="sl"><label for="spd">SPEED</label><input type="range" id="spd" min="1" max="100"><output id="spd_o">-</output></div>
+        <div class="sl"><label for="int">INTENSITY</label><input type="range" id="int" min="0" max="255"><output id="int_o">-</output></div>
+        <div class="hint">Intensity changes each pattern's size, density or flicker.</div>
+      </section>
+
+      <!-- COLORS -->
+      <section id="s-col">
+        <div class="sh"><div class="cap-l"></div><h2>COLOR MATRIX</h2><div class="rest num">02</div></div>
+        <div class="slots" id="slots"></div>
+        <div class="subh">QUICK SELECT · APPLIES TO ACTIVE CHANNEL</div>
+        <div class="swatches" id="swatches"></div>
+        <div class="hint" id="usesNote" style="margin-left:0;margin-top:10px"></div>
+      </section>
+
+      <!-- PATTERNS -->
+      <section id="s-pat">
+        <div class="sh"><div class="cap-l"></div><h2>PATTERN LIBRARY</h2><div class="rest num" id="patcount">03</div></div>
+        <div class="row cats" id="cats"></div>
+        <div class="grid" id="patgrid"></div>
+      </section>
+
+      <!-- PRESETS -->
+      <section id="s-pre">
+        <div class="sh"><div class="cap-l"></div><h2>STORED CONFIGURATIONS</h2><div class="rest num">04</div></div>
+        <div class="presets" id="presets"></div>
+      </section>
+
+      <!-- SYSTEM -->
+      <section id="s-sys">
+        <div class="sh"><div class="cap-l"></div><h2>SYSTEM DIAGNOSTICS</h2><div class="rest num">05</div></div>
+        <div class="readout" id="readout"></div>
+        <div class="hint" id="alexaNames" style="margin:-8px 0 16px;color:var(--a3)"></div>
+        <div class="subh">INTERFACE THEME</div>
+        <div class="row" id="themes"></div>
+        <div class="subh">AUDIO</div>
+        <div class="row"><button class="pill sm" id="snd">BEEPS: OFF</button></div>
+        <div class="subh">REMOTE ACCESS · HTTP API</div>
+        <div class="api" id="api"></div>
+      </section>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="legal">STAR TREK ® and related marks are trademarks of CBS Studios Inc. All rights reserved.<br>LCARS-lights is in no way affiliated with CBS Studios Inc.<br>LCARS was designed by graphic artist Michael Okuda.</footer>
+<div id="offline">SUBSPACE LINK LOST · RETRYING</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},
+               set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+const THEMES = [["lower-decks","LOWER DECKS"],["ld-padd","LOWER DECKS PADD"],["picard","PICARD"],
+                ["nemesis","NEMESIS BLUE"],["voyager","VOYAGER"],["tng","TNG CLASSIC"]];
+const QUICK = ["#ff0000","#ff4000","#ff8000","#ffb000","#ffff00","#80ff00","#00ff00","#00ff80",
+               "#00ffff","#0080ff","#0000ff","#8000ff","#ff00ff","#ff0080","#ffffff","#ffd8a0",
+               "#ff9900","#ffcc99","#cc99cc","#9999ff","#cc6666","#ff9966","#6688cc","#000000"];
+const SLOTNAMES = ["PRIMARY","SECONDARY","TERTIARY"];
+
+let S = null, P = [], presets = [], activeSlot = 0, cat = "ALL", sound = store.get("snd","0")==="1";
+let theme = store.get("theme","lower-decks");
+
+/* ---------- audio: synthesized LCARS-style chirps ---------- */
+let actx = null;
+function beep(f=1250, d=0.07){
+  if(!sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f*1.25, t+d);
+    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t+d);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+d+0.02);
+  }catch(e){}
+}
+
+/* ---------- networking ---------- */
+async function api(path, body){
+  const opt = body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {};
+  const r = await fetch(path, opt);
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+let pending = {}, timer = null, busy = false;
+function send(obj, now){
+  Object.assign(pending, obj);
+  if(obj.colors) pending.colors = obj.colors.slice();
+  clearTimeout(timer);
+  timer = setTimeout(flush, now ? 0 : 90);
+}
+async function flush(){
+  if(busy){ timer = setTimeout(flush, 60); return; }
+  if(!Object.keys(pending).length) return;
+  const body = pending; pending = {}; busy = true;
+  try{ const st = await api("/api/state", body); online(true); render(st); }
+  catch(e){ online(false); }
+  busy = false;
+}
+function online(ok){ document.body.classList.toggle("lost", !ok); }
+
+/* ---------- build static UI ---------- */
+function buildThemes(){
+  const box = $("#themes"); box.innerHTML = "";
+  THEMES.forEach(([id,name],i) => {
+    const b = document.createElement("button");
+    b.className = "pill sm"; b.textContent = name;
+    b.style.background = `var(--a${(i%6)+1})`;
+    b.onclick = () => { setTheme(id); beep(900); };
+    box.appendChild(b);
+  });
+}
+function setTheme(id){
+  theme = id; store.set("theme", id);
+  THEMES.forEach(([t]) => document.body.classList.remove(t));
+  document.body.classList.add(id);
+}
+function buildSlots(){
+  const box = $("#slots"); box.innerHTML = "";
+  SLOTNAMES.forEach((name,i) => {
+    const d = document.createElement("div");
+    d.className = "slot" + (i===activeSlot ? " sel" : "");
+    d.innerHTML = `<div class="tag"><span>${String(i+1).padStart(2,"0")} ${name}</span></div>
+      <div class="sw"><input type="color" aria-label="${name} color"></div>
+      <div class="hex"><input type="text" maxlength="7" spellcheck="false" aria-label="${name} hex"></div>`;
+    d.onclick = () => selSlot(i);
+    const pick = d.querySelector(".sw input"), hex = d.querySelector(".hex input");
+    pick.oninput = () => setColor(i, pick.value);
+    hex.onchange = () => { let v = hex.value.trim(); if(!v.startsWith("#")) v = "#"+v;
+                           if(/^#[0-9a-f]{6}$/i.test(v)) setColor(i, v.toLowerCase()); else hex.value = S.colors[i]; };
+    box.appendChild(d);
+  });
+}
+function selSlot(i){
+  if(i===activeSlot) return;
+  activeSlot = i; beep(1100);
+  $$(".slot").forEach((s,k) => s.classList.toggle("sel", k===i));
+}
+function setColor(i, hex){
+  if(!S) return;
+  S.colors[i] = hex; paintSlots(); send({colors:S.colors});
+}
+function buildSwatches(){
+  const box = $("#swatches");
+  QUICK.forEach(c => {
+    const b = document.createElement("button");
+    b.style.background = c; b.title = c;
+    b.onclick = () => { beep(1400, .05); setColor(activeSlot, c); };
+    box.appendChild(b);
+  });
+}
+function buildPatterns(){
+  const cats = ["ALL", ...new Set(P.map(p => p.cat.toUpperCase()))];
+  const cb = $("#cats"); cb.innerHTML = "";
+  cats.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "pill sm" + (c===cat ? " on" : ""); b.textContent = c;
+    b.onclick = () => { cat = c; beep(1000); buildPatterns(); };
+    cb.appendChild(b);
+  });
+  const g = $("#patgrid"); g.innerHTML = "";
+  let lastCat = null;
+  P.filter(p => cat==="ALL" || p.cat.toUpperCase()===cat).forEach(p => {
+    if(cat==="ALL" && p.cat!==lastCat){
+      const l = document.createElement("div"); l.className = "catlbl"; l.textContent = p.cat; g.appendChild(l); lastCat = p.cat;
+    }
+    const b = document.createElement("button");
+    b.className = "pat"; b.dataset.id = p.id; b.textContent = p.name;
+    b.onclick = () => { beep(1300); send({pattern:p.id, on:true}, true); markPattern(p.id); };
+    g.appendChild(b);
+  });
+  $("#patcount").textContent = P.length + " PATTERNS";
+  if(S) markPattern(S.pattern);
+}
+function markPattern(id){
+  $$(".pat").forEach(b => b.classList.toggle("on", b.dataset.id===id));
+}
+function buildApi(){
+  const h = location.host || "lcars-lights.local";
+  $("#api").innerHTML = [
+    `GET  http://${h}/api/state`,
+    `GET  http://${h}/api/toggle`,
+    `GET  http://${h}/api/next   ·   /api/prev`,
+    `GET  http://${h}/api/set?on=1&pattern=warp_core&color=%2300aaff&brightness=200`,
+    `POST http://${h}/api/state  {"pattern":"fire","speed":60,"colors":["#ff0000","#00ff00","#0000ff"]}`
+  ].join("<br>");
+}
+
+/* ---------- presets ---------- */
+function renderPresets(){
+  const box = $("#presets"); box.innerHTML = "";
+  presets.forEach((p,i) => {
+    const d = document.createElement("div");
+    d.className = "pre" + (p ? "" : " empty");
+    const pname = p ? (P.find(x => x.id===p.pattern)||{name:p.pattern}).name : "";
+    d.innerHTML = `<div class="nm"><div class="id">${String(i+1).padStart(2,"0")}</div>
+        <input type="text" maxlength="20" placeholder="EMPTY SLOT" value="${p ? esc(p.name) : ""}"></div>
+      <div class="chips">${p ? p.colors.map(c => `<span style="background:${c}"></span>`).join("") : '<span style="background:#222"></span>'}</div>
+      <div style="color:var(--a3);font-size:.85rem;height:1.1em">${p ? esc(pname)+" · BRI "+p.brightness+" · SPD "+p.speed : ""}</div>
+      <div class="acts">
+        <button class="pill sm half-l" data-a="load" style="background:var(--a3)" ${p ? "" : "disabled"}>ENGAGE</button>
+        <button class="pill sm sq" data-a="save" style="background:var(--a4)">STORE</button>
+        <button class="pill sm half-r" data-a="delete" style="background:var(--a5)" ${p ? "" : "disabled"}>PURGE</button>
+      </div>`;
+    const nm = d.querySelector("input");
+    d.querySelectorAll("button").forEach(b => b.onclick = async () => {
+      const action = b.dataset.a;
+      if(action==="delete" && !confirm("Purge preset " + (i+1) + "?")) return;
+      beep(action==="load" ? 1500 : 800);
+      try{
+        const r = await api("/api/presets", {slot:i, action, name:nm.value.trim().toUpperCase() || ("PRESET " + (i+1))});
+        presets = r.presets; renderPresets(); if(r.state) render(r.state);
+      }catch(e){ online(false); }
+    });
+    box.appendChild(d);
+  });
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ---------- render state ---------- */
+function setRange(id, v, max, min){
+  const el = $("#"+id);
+  if(document.activeElement !== el) el.value = v;
+  el.style.setProperty("--p", ((el.value-min)/(max-min)*100) + "%");
+  $("#"+id+"_o").textContent = id==="bri" ? Math.round(el.value/255*100)+"%" : el.value;
+}
+function paintSlots(){
+  const pat = P.find(p => p.id===S.pattern);
+  const uses = pat ? pat.uses : 3;
+  $$(".slot").forEach((d,i) => {
+    d.querySelector(".sw").style.background = S.colors[i];
+    const pick = d.querySelector(".sw input"), hex = d.querySelector(".hex input");
+    if(document.activeElement !== pick) pick.value = S.colors[i];
+    if(document.activeElement !== hex) hex.value = S.colors[i].toUpperCase();
+    d.classList.toggle("unused", i >= uses);
+  });
+  $("#usesNote").textContent = uses===0 ? "The active pattern uses its own built-in palette; your colors are kept for other patterns."
+    : uses < 3 ? `The active pattern uses ${uses===1?"the primary color":"the first two colors"}.` : "";
+}
+function render(st){
+  if(!st) return;
+  const info = st.info;
+  S = Object.assign(S || {}, st);
+  document.body.classList.toggle("lit", S.on);
+  $("#pwrtxt").textContent = S.on ? "LIGHTS ONLINE" : "LIGHTS OFFLINE";
+  const pat = P.find(p => p.id===S.pattern);
+  $("#curpat").textContent = pat ? pat.name : S.pattern;
+  document.body.classList.toggle("alert", S.on && /alert/.test(S.pattern||""));
+  markPattern(S.pattern);
+  setRange("bri", S.brightness, 255, 1);
+  setRange("spd", S.speed, 100, 1);
+  setRange("int", S.intensity, 255, 0);
+  paintSlots();
+  if(info){
+    $("#fps").textContent = info.fps;
+    $("#ma").textContent = (info.milliamps/1000).toFixed(2) + " A";
+    $("#leds").textContent = info.leds;
+    $("#host").textContent = info.hostname;
+    $("#ipblk").textContent = info.ip;
+    $("#up").textContent = fmtUp(info.uptime);
+    const rows = [["NETWORK ADDRESS", info.ip], ["HOSTNAME", info.hostname + ".local"], ["LINK MODE", info.mode],
+      ["SIGNAL", info.mode==="station" ? info.rssi + " dBm" : "N/A"], ["EMITTER COUNT", info.leds],
+      ["FRAME RATE", info.fps + " FPS"], ["EST. CURRENT", info.milliamps + " mA"],
+      ["CURRENT LIMIT", info.limit_ma ? info.limit_ma + " mA" : "DISABLED"],
+      ["FREE MEMORY", Math.round(info.mem_free/1024) + " KB"], ["UPTIME", fmtUp(info.uptime)],
+      ["PATTERNS LOADED", info.patterns]];
+    const ax = info.alexa, ago = v => v < 0 ? "NEVER" : v < 120 ? v + " S AGO" : Math.round(v/60) + " MIN AGO";
+    rows.push(["ALEXA BRIDGE", ax ? "ACTIVE · " + ax.devices + " DEVICES" : "OFFLINE"]);
+    if(ax){ rows.push(["ECHO DISCOVERY", ago(ax.last_search)], ["LAST ALEXA COMMAND", ago(ax.last_api)]); }
+    $("#alexaNames").textContent = ax ? "VOICE NAMES: " + ax.names.join(" · ") : "ALEXA SUPPORT IS OFF (SEE CONFIG.PY)";
+    $("#readout").innerHTML = rows.map(([k,v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
+  }
+}
+function fmtUp(s){ const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60);
+  return (d ? d+"D " : "") + String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); }
+
+/* ---------- decorative stardate ---------- */
+function stardate(){
+  const n = new Date(), y = n.getFullYear(), start = new Date(y,0,1), end = new Date(y+1,0,1);
+  const sd = 41000 + 1000*(y-1987) + 1000*(n-start)/(end-start);
+  $("#stardate").textContent = sd.toFixed(1);
+  $("#sd2").textContent = String(n.getHours()).padStart(2,"0") + "-" + String(n.getMinutes()).padStart(2,"0") + String(n.getSeconds()).padStart(2,"0");
+}
+
+/* ---------- wire up controls ---------- */
+function wire(){
+  $("#pwr").onclick = () => { if(!S) return; S.on = !S.on; beep(S.on ? 1500 : 700, .1); render(S); send({on:S.on}, true); };
+  $("#next").onclick = async () => { beep(); try{ render(await api("/api/next")); }catch(e){ online(false); } };
+  $("#prev").onclick = async () => { beep(); try{ render(await api("/api/prev")); }catch(e){ online(false); } };
+  [["bri","brightness",255,1],["spd","speed",100,1],["int","intensity",255,0]].forEach(([id,key,max,min]) => {
+    const el = $("#"+id);
+    el.oninput = () => { S[key] = +el.value; setRange(id, el.value, max, min); send({[key]: +el.value}); };
+    el.onchange = () => beep(1000, .04);
+  });
+  $$(".nav").forEach(b => b.onclick = () => {
+    beep(1200); $$(".nav").forEach(x => x.classList.toggle("active", x===b));
+    document.getElementById(b.dataset.go).scrollIntoView({behavior:"smooth"});
+  });
+  $("#snd").textContent = "BEEPS: " + (sound ? "ON" : "OFF");
+  $("#snd").onclick = () => { sound = !sound; store.set("snd", sound ? "1" : "0");
+    $("#snd").textContent = "BEEPS: " + (sound ? "ON" : "OFF"); beep(1500); };
+}
+
+async function poll(){
+  if(document.hidden || busy || Object.keys(pending).length) return;
+  try{ render(await api("/api/state")); online(true); }catch(e){ online(false); }
+}
+
+async function init(){
+  setTheme(theme); buildThemes(); buildSlots(); buildSwatches(); wire(); buildApi(); stardate();
+  setInterval(stardate, 1000);
+  for(;;){
+    try{
+      P = await api("/api/patterns");
+      const st = await api("/api/state");
+      presets = (await api("/api/presets")).presets;
+      buildPatterns(); render(st); renderPresets(); online(true);
+      break;
+    }catch(e){ online(false); await new Promise(r => setTimeout(r, 2000)); }
+  }
+  setInterval(poll, 2500);
+  document.addEventListener("visibilitychange", poll);
+}
+init();
+</script>
+</body>
+</html>

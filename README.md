@@ -1,0 +1,160 @@
+# LCARS LIGHTS — WS2812B controller for Raspberry Pi Pico W
+
+> STAR TREK ® and related marks are trademarks of CBS Studios Inc. All rights reserved.  
+> LCARS-lights is in no way affiliated with CBS Studios Inc.  
+> LCARS was designed by graphic artist Michael Okuda.
+
+A MicroPython program for the Pico W that runs a WS2812B LED strip. You control it from an LCARS-style web page on your local network, and a single momentary switch turns the lights on and off.
+
+* 61 patterns in 9 groups: Basic, Motion, Rainbow, Sparkle, Nature, Holiday, Starfleet, Party
+* 3 colors you choose, plus brightness, speed and intensity sliders
+* 8 named presets stored on the Pico
+* Remembers the last settings after a power cut
+* Fades smoothly on and off, and has a built-in current limiter to protect your power supply
+* If it can't join your Wi-Fi, it starts its own access point
+* A simple HTTP API for curl and home-automation tools
+* Works with Amazon Alexa on your local network, with no cloud service or account
+
+---
+
+## 1. Wiring
+
+```
+ 5 V PSU (+) ──────────────┬──────────── Strip +5V
+                           └──── Pico VSYS (pin 39)   ← optional: power the Pico from the same supply*
+ 5 V PSU (−) ──────────────┬──────────── Strip GND
+                           └──── Pico GND  (pin 38)   ← REQUIRED common ground
+
+ Pico GP0  (pin 1) ──[330 Ω]──────────── Strip DIN   (data in, the arrow end)
+
+ Pico GP15 (pin 20) ──── switch ──── Pico GND (pin 18 or 23)
+```
+
+* **Common ground is required.** Without it the data signal won't work.
+* Put a **1000 µF capacitor** across the strip's +5V and GND near where power comes in.
+* **Logic level:** the Pico sends 3.3 V data. Most WS2812B strips accept that, but some don't (you'll see flicker or wrong colors). If yours doesn't, add a 74AHCT125 or 74HCT245 level shifter between GP0 and DIN.
+* **Power:** each LED can draw up to ~60 mA at full white. 60 LEDs ≈ 3.6 A. Set `MAX_MILLIAMPS` in `config.py` to match your supply. On long strips, feed 5 V in at both ends.
+* \*If you power the Pico through VSYS from the 5 V supply, don't plug in USB at the same time unless you add a Schottky diode on VSYS (see the Pico W datasheet). The simplest setup is to power the Pico from USB and the strip from its own supply, with the grounds joined.
+* The switch needs no resistor. The Pico's internal pull-up is used.
+
+## 2. Install MicroPython on the Pico W
+
+1. Download the latest **Pico W** firmware (`RPI_PICO_W-*.uf2`, version 1.22 or newer) from <https://micropython.org/download/RPI_PICO_W/>
+2. Hold **BOOTSEL**, plug the Pico into USB, and release. A drive called `RPI-RP2` appears.
+3. Drag the `.uf2` file onto it. The Pico reboots into MicroPython.
+
+## 3. Configure
+
+Edit `config.py`. At minimum, set:
+
+```python
+WIFI_SSID = "YourNetworkName"
+WIFI_PASSWORD = "YourNetworkPassword"
+NUM_LEDS = 60
+```
+
+The pins, color order, current limit, button behavior and access-point details are all in the same file.
+
+## 4. Copy the files
+
+**With Thonny** (easiest): open Thonny, choose *Run → Configure interpreter → MicroPython (Raspberry Pi Pico)*. Then in the *Files* pane, select every `.py` file and the `www` folder, right-click and choose **Upload to /**.
+
+**With mpremote:**
+```bash
+pip install mpremote
+cd lcars-lights
+mpremote mkdir :www
+mpremote cp main.py config.py ws2812.py colors.py patterns.py engine.py web.py net.py button.py hue.py :
+mpremote cp www/index.html :www/index.html
+mpremote reset
+```
+
+The Pico should end up with this layout:
+```
+/main.py  /config.py  /ws2812.py  /colors.py  /patterns.py
+/engine.py  /web.py  /net.py  /button.py  /hue.py  /www/index.html
+```
+
+## 5. Use it
+
+When the Pico starts, the lights come back with your last settings. The onboard LED blinks while it connects to Wi-Fi and stays on once it's connected. The address is printed in Thonny's shell, for example `LCARS LIGHTS ready at http://192.168.1.57/`.
+
+* Open **http://lcars-lights.local** (works on most networks) or the IP address shown.
+* Your router can give the Pico a fixed address (a "DHCP reservation") so it never changes.
+* If Wi-Fi fails, join the **LCARS-LIGHTS** network (password `engage1701`) and open **http://192.168.4.1**.
+
+**Switch:** a short press toggles the lights on/off. Holding it for 0.8 s skips to the next pattern. To turn that off, set `LONG_PRESS_NEXT_PATTERN = False`, and the switch will then toggle the moment it's pressed.
+
+**Web page:** use CONTROL for power and sliders, COLORS for your three color channels, PATTERNS for the library, PRESETS to save and recall, and SYSTEM for diagnostics, theme choice (Lower Decks, Lower Decks PADD, Picard, Nemesis Blue, Voyager, TNG Classic) and optional beeps. The page checks the Pico every few seconds, so presses of the physical switch appear there too.
+
+## 6. Amazon Alexa
+
+The Pico pretends to be a Philips Hue bridge on your network. Alexa supports Hue bridges directly, so this needs no skill, no cloud service and no account, and it keeps working if your internet goes down. The Echo and the Pico must be on the same network.
+
+**Set up**
+1. In `config.py`, keep `ALEXA_ENABLED = True` and `HTTP_PORT = 80`. Choose the voice names in `ALEXA_NAME` and `ALEXA_PATTERNS`.
+2. Copy the files and restart the Pico. It must be on your home Wi-Fi, because Alexa support turns off in access-point mode.
+3. In the Alexa app, go to **Devices → + → Add Device → Philips Hue**. Choose the **Hue Bridge V1 (round)** option and let it search. You can also just say **"Alexa, discover devices."**
+4. On the web page under SYSTEM, **ECHO DISCOVERY** shows when an Echo last searched for the Pico. If it says NEVER, the Echo isn't reaching the Pico (see below).
+
+**What you can say** (with the default names):
+* "Alexa, turn on / off the strip lights"
+* "Alexa, set the strip lights to 30 percent"
+* "Alexa, set the strip lights to purple" (changes the primary color; if the current pattern ignores your colors, it switches to Solid)
+* "Alexa, set the strip lights to warm white" / "cool white"
+* "Alexa, turn on red alert" / "warp core" / "rainbow lights" / "fireplace" / "candle light" (switches to that pattern)
+* "Alexa, turn off red alert" (turns the strip off only if Red Alert is the pattern running)
+
+You can also group these with your other lights in the Alexa app, and use them in Alexa routines.
+
+**If Alexa doesn't find the lights**
+* Run discovery from your **newest Echo**. Some users report that only certain Echo models will find bridges like this one.
+* An **Echo Show on its own** may refuse Hue lights without a real Hue bridge. An Echo Dot on the same account usually solves this.
+* The router must pass **multicast** traffic. Turn off "AP/client isolation" and any "multicast/IGMP snooping" setting that blocks it. A separate guest network won't work.
+* If you rename or reorder `ALEXA_PATTERNS`, delete the old devices in the Alexa app and discover again.
+* Amazon sometimes changes how Echo discovery works, which has broken this kind of setup for others before. If it stops working, the web page, the switch and the HTTP API are unaffected.
+
+## 7. HTTP API
+
+| Request | Effect |
+|---|---|
+| `GET /api/state` | current settings + diagnostics |
+| `POST /api/state` (JSON) | change any of `on`, `pattern`, `colors`, `brightness` (1-255), `speed` (1-100), `intensity` (0-255), `toggle`, `step` |
+| `GET /api/set?on=1&pattern=fire&color=%23ff6600&brightness=180` | same, as a URL (`color`, `color1`-`color3`) |
+| `GET /api/toggle`, `/api/next`, `/api/prev` | quick actions |
+| `GET /api/patterns` | list of pattern ids |
+| `POST /api/presets` `{"slot":0,"action":"save"\|"load"\|"delete","name":"..."}` | presets |
+
+Example: `curl "http://lcars-lights.local/api/set?pattern=red_alert"`
+
+## 8. Add your own pattern
+
+Open `patterns.py`, copy any small class, and give it a new id:
+
+```python
+@pattern("my_pattern", "My Pattern", "Custom", 2)   # id, name, group, colors used
+class MyPattern(Pattern):
+    def frame(self, e):
+        for i in range(e.n):
+            e.px[i] = e.c[0] if (i + e.t // 100) % 4 else e.c[1]
+```
+
+It appears in the web page automatically.
+
+## Troubleshooting
+
+* **Red and green swapped:** set `COLOR_ORDER = "RGB"`.
+* **First LED flickers or colors are random:** add a level shifter, and check the common ground.
+* **Low frame rate on very long strips (300+):** lower `FPS` to 25–30.
+* **Can't reach `.local`:** use the IP address; some Android versions don't resolve `.local` names.
+* **See errors:** connect with Thonny and press Stop/Run to see the console output.
+
+## Legal
+
+STAR TREK ® and related marks are trademarks of CBS Studios Inc. All rights reserved.
+
+LCARS-lights is in no way affiliated with CBS Studios Inc.
+
+LCARS was designed by graphic artist Michael Okuda.
+
+The interface's look is inspired by the LCARS theme collection at thelcars.com. Its code was written for this project, and the project is not affiliated with that site.
