@@ -127,7 +127,46 @@ You can also group these with your other lights in the Alexa app, and use them i
 
 Example: `curl "http://lcars-lights.local/api/set?pattern=red_alert"`
 
-## 8. Add your own pattern
+## 8. Home Assistant
+
+LCARS Lights has its own Home Assistant integration. Each strip appears as a light, and all 61 patterns can be chosen as effects. From Home Assistant you can also share it with Apple Home and Google Home through a Matter bridge add-on, and use it in automations, scenes and dashboards.
+
+**Requirements:** firmware 1.1.0 or newer (this version — copy the updated `engine.py` and `main.py` to your Pico) and Home Assistant 2025.1 or newer.
+
+**Install with HACS** (recommended):
+1. In Home Assistant open **HACS**, then the **⋮** menu (top right) → **Custom repositories**.
+2. Add `https://github.com/bradploeger/LCARS-lights` with type **Integration**.
+3. Search HACS for **LCARS Lights**, download it, and restart Home Assistant.
+
+**Or install manually:** copy the `custom_components/lcars_lights` folder into the `custom_components` folder of your Home Assistant configuration, then restart.
+
+**Add your strip:** if the Pico's `HOSTNAME` starts with `lcars` (the default is `lcars-lights`), Home Assistant finds it automatically. Look for a "Discovered" card under **Settings → Devices & services**. Otherwise click **Add integration → LCARS Lights** and enter the Pico's IP address. To add several strips, give each one a different hostname that starts with `lcars`, such as `lcars-kitchen` or `lcars-desk`.
+
+**What you get for each strip**
+
+| Entity | What it does |
+|---|---|
+| `light.<name>` | on/off, brightness, primary color, and every pattern as an **effect** |
+| `number.<name>_speed` | animation speed (1–100) |
+| `number.<name>_intensity` | pattern size/density (0–255) |
+| `sensor.<name>_estimated_current` | estimated current draw (diagnostic) |
+| `sensor.<name>_wi_fi_signal` | Wi-Fi signal strength (diagnostic, off by default) |
+
+Picking a color while a pattern that uses its own colors is running (rainbow, fire, etc.) switches the strip to Solid in that color. Presses of the physical switch show up in Home Assistant within about 5 seconds.
+
+Example automation action:
+```yaml
+action: light.turn_on
+target:
+  entity_id: light.lcars_lights
+data:
+  effect: Red Alert
+  brightness: 200
+```
+
+The Alexa support built into the firmware still works alongside Home Assistant. If you'd rather reach Alexa through Home Assistant's Matter bridge, set `ALEXA_ENABLED = False` in `config.py` so the strip doesn't appear twice.
+
+## 9. Add your own pattern
 
 Open `patterns.py`, copy any small class, and give it a new id:
 

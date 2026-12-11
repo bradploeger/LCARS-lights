@@ -26,6 +26,10 @@ async def main():
     asyncio.create_task(button.run(eng, config))   # switch works even without Wi-Fi
 
     await net.connect(config, eng)
+    try:
+        eng.mac = ":".join("%02x" % b for b in net.mac())
+    except Exception:
+        pass
     web.init(eng)
     await asyncio.start_server(web.handle, "0.0.0.0", config.HTTP_PORT, backlog=4)
     asyncio.create_task(net.keepalive(config, eng))

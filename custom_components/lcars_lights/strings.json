@@ -1,0 +1,35 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Connect an LCARS Lights strip",
+        "description": "Enter the address of your Pico W, as shown in its web page or Thonny console (for example 192.168.1.57 or lcars-lights.local).",
+        "data": { "host": "Host" },
+        "data_description": { "host": "IP address or hostname of the LCARS Lights controller." }
+      },
+      "confirm": {
+        "title": "LCARS Lights found",
+        "description": "Add {name} at {host} to Home Assistant?"
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the controller. Check the address and that the Pico is powered and on Wi-Fi.",
+      "firmware_too_old": "This controller's firmware is too old. Update it to version 1.1.0 or newer from the LCARS-lights repository."
+    },
+    "abort": {
+      "already_configured": "This controller is already set up.",
+      "cannot_connect": "Could not reach the discovered controller."
+    }
+  },
+  "entity": {
+    "number": {
+      "speed": { "name": "Speed" },
+      "intensity": { "name": "Intensity" }
+    },
+    "sensor": {
+      "current": { "name": "Estimated current" },
+      "signal": { "name": "Wi-Fi signal" }
+    }
+  }
+}

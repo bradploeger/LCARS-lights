@@ -5,6 +5,7 @@ import asyncio
 import patterns
 from colors import to_hex, from_hex
 
+VERSION = "1.1.0"
 STATE_FILE = "state.json"
 PRESET_FILE = "presets.json"
 PRESET_SLOTS = 8
@@ -58,6 +59,7 @@ class Engine:
         self.milliamps = 0
         self.fps = 0
         self.ip = "0.0.0.0"
+        self.mac = ""
         self.mode = "starting"
         self.rssi = 0
         self.boot = time.ticks_ms()
@@ -151,6 +153,8 @@ class Engine:
             "mode": self.mode,
             "rssi": self.rssi,
             "hostname": self.cfg.HOSTNAME,
+            "mac": self.mac,
+            "version": VERSION,
             "leds": self.n,
             "fps": self.fps,
             "milliamps": self.milliamps,

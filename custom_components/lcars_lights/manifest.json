@@ -1,0 +1,14 @@
+{
+  "domain": "lcars_lights",
+  "name": "LCARS Lights",
+  "codeowners": ["@bradploeger"],
+  "config_flow": true,
+  "dependencies": [],
+  "dhcp": [{ "hostname": "lcars*" }],
+  "documentation": "https://github.com/bradploeger/LCARS-lights",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/bradploeger/LCARS-lights/issues",
+  "requirements": [],
+  "version": "1.1.0"
+}
