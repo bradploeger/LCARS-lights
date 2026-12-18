@@ -203,7 +203,7 @@ It appears in the web page automatically.
 
 ## Manifesto
 
-I build every project by the principles in my personal manifesto on privacy, freedom, transparency and authenticity. LCARS Lights runs on your own network, and its control page links to the manifesto. Read the full text in [MANIFESTO.md](MANIFESTO.md) or at [bradploeger.com/manifesto](https://bradploeger.com/manifesto/).
+I build every project by the principles in my personal manifesto on privacy, freedom, transparency and authenticity. LCARS Lights runs on your own network, and its control page links to the manifesto. Read the full text at [bradploeger.com/manifesto](https://bradploeger.com/manifesto/).
 
 ## License
 
