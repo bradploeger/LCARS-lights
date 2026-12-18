@@ -73,5 +73,5 @@ ALEXA_PATTERNS = [
     ("Warp Core", "warp_core"),
     ("Plasma", "plasma"),
     ("Fireplace", "fire"),
-    ("Candle Light", "candle"),
+    ("Ghost", "candle"),      # TNG "Sub Rosa": Dr. Crusher and the ghost in the candle
 ]
