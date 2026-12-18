@@ -187,7 +187,7 @@ def _set_state(idx, body):
 
     # Alexa groups: "turn on <group>" switches every device in the group on
     # within a second or two. Without this, whichever pattern device happens
-    # to be processed last would win. If two or more of our devices are
+    # to be processed last would win. If two or more pattern devices are
     # switched on in one burst, keep the pattern that was running before.
     now = time.ticks_ms()
     if body.get("on") is True:
@@ -236,8 +236,12 @@ def _set_state(idx, body):
 
     if changes:
         _e.apply(changes)
-    if body.get("on") is True and len(_burst[2]) >= 2 and _burst[1] and _e.pid != _burst[1]:
-        _e.apply({"pattern": _burst[1]})
+    # Only a burst with two or more *pattern* devices is a group. "Strip Lights"
+    # plus one pattern device (Alexa sometimes sends both for one request)
+    # still switches to that pattern.
+    if body.get("on") is True and _burst[1] and _e.pid != _burst[1]:
+        if sum(1 for i in _burst[2] if _devices[i][1]) >= 2:
+            _e.apply({"pattern": _burst[1]})
     for k in body:
         v = body[k]
         if k == "bri":
