@@ -7,6 +7,9 @@
 #    e.c    [c1, c2, c3] colours  e.I   intensity 0-255 (size/density/etc.)
 #    e.t    animation time in ms (already scaled by the speed slider)
 #    e.dt   ms since the previous frame (scaled by speed)
+#    e.k    strip length / 60. Patterns were designed on 60 LEDs; anything
+#           sized or moving in LEDs multiplies by k so it looks the same
+#           on a 300-LED strip as on a 60-LED one.
 #
 #  To add your own: copy any class below, give it a unique id, done.
 #  'uses' tells the web page how many of the three colours it uses.
@@ -34,6 +37,21 @@ def get(pid):
         if cls.pid == pid:
             return cls
     return None
+
+
+def kn(e, x):
+    """x LEDs on a 60-LED strip -> LEDs on this strip (at least 1)"""
+    v = int(x * e.k + 0.5)
+    return v if v > 0 else 1
+
+
+def kcount(e, x):
+    """per-frame event count scaled to strip length (random rounding)"""
+    v = x * e.k
+    i = int(v)
+    if r8() < int((v - i) * 256):
+        i += 1
+    return i
 
 
 class Pattern:
@@ -140,7 +158,7 @@ class Heartbeat(Pattern):
 class ColorWipe(Pattern):
     def frame(self, e):
         n = e.n
-        step = (e.t // 25) % (2 * n)
+        step = int(e.t * e.k / 25) % (2 * n)
         a, b = (e.c[0], e.c[1]) if step < n else (e.c[1], e.c[0])
         k = step % n
         for i in range(n):
@@ -172,9 +190,9 @@ class Larson(Pattern):
         n = e.n
         fade_all(e.px, 40)
         span = max(1, n - 1)
-        p = (e.t // 12) % (2 * span)
+        p = int(e.t * e.k / 12) % (2 * span)
         pos = min(n - 1, p if p < span else 2 * span - p)
-        w = 1 + e.I // 64
+        w = kn(e, 1 + e.I // 64)
         for k in range(w):
             j = pos - w // 2 + k
             if 0 <= j < n:
@@ -187,11 +205,12 @@ class DualScan(Pattern):
         n = e.n
         fade_all(e.px, 45)
         span = max(1, n - 1)
-        p = (e.t // 14) % (2 * span)
+        p = int(e.t * e.k / 14) % (2 * span)
         pos = min(n - 1, p if p < span else 2 * span - p)
-        e.px[pos] = add(e.px[pos], e.c[0])
-        q = n - 1 - pos
-        e.px[q] = add(e.px[q], e.c[1])
+        for j in range(max(0, pos - kn(e, 1) + 1), pos + 1):
+            e.px[j] = add(e.px[j], e.c[0])
+            q = n - 1 - j
+            e.px[q] = add(e.px[q], e.c[1])
 
 
 @pattern("comet", "Comet", "Motion", 1)
@@ -199,8 +218,9 @@ class Comet(Pattern):
     def frame(self, e):
         n = e.n
         fade_all(e.px, 18 + (255 - e.I) // 6)
-        head = (e.t // 15) % n
-        e.px[head] = e.c[0]
+        head = int(e.t * e.k / 15) % n
+        for j in range(kn(e, 1)):
+            e.px[(head - j) % n] = e.c[0]
 
 
 @pattern("meteor", "Meteor Rain", "Motion", 1)
@@ -210,14 +230,15 @@ class Meteor(Pattern):
 
     def frame(self, e):
         n = e.n
-        size = 2 + e.I // 40
-        pos = (e.t // 18) % (n + n // 2)
+        size = kn(e, 2 + e.I // 40)
+        pos = int(e.t * e.k / 18) % (n + n // 2)
         if pos == self.last:
             return
         self.last = pos
+        keep = 180
         for i in range(n):
             if r8() > 110:
-                e.px[i] = scale(e.px[i], 180)
+                e.px[i] = scale(e.px[i], keep)
         for k in range(size):
             j = pos - k
             if 0 <= j < n:
@@ -245,18 +266,19 @@ class Bouncing(Pattern):
             pos = int(self.h[b] / 1.0 * (n - 1))
             if pos > n - 1:
                 pos = n - 1
-            e.px[pos] = add(e.px[pos], e.c[b])
+            for j in range(pos, min(n, pos + kn(e, 1))):
+                e.px[j] = add(e.px[j], e.c[b])
 
 
 @pattern("marquee", "Marquee", "Motion", 3)
 class Marquee(Pattern):
     def frame(self, e):
-        seg = 2 + e.I // 32
-        off = e.t // 60
+        seg = kn(e, 2 + e.I // 32)
+        off = int(e.t * e.k / 60)
         c = e.c
         for i in range(e.n):
             k = (i + off) // seg
-            e.px[i] = c[k % 3] if (i + off) % seg else 0
+            e.px[i] = c[k % 3] if (i + off) % seg >= kn(e, 1) else 0
 
 
 @pattern("sinelon", "Sinelon", "Motion", 1)
@@ -264,7 +286,8 @@ class Sinelon(Pattern):
     def frame(self, e):
         fade_all(e.px, 20)
         pos = sin8(e.t // 16) * (e.n - 1) // 255
-        e.px[pos] = add(e.px[pos], e.c[0])
+        for j in range(pos, min(e.n, pos + kn(e, 1))):
+            e.px[j] = add(e.px[j], e.c[0])
 
 
 @pattern("juggle", "Juggle", "Motion", 0)
@@ -272,9 +295,11 @@ class Juggle(Pattern):
     def frame(self, e):
         fade_all(e.px, 24)
         hue = 0
+        w = kn(e, 1)
         for k in range(8):
             pos = sin8(e.t * (k + 7) // 400) * (e.n - 1) // 255
-            e.px[pos] = add(e.px[pos], hsv(hue, 220))
+            for j in range(pos, min(e.n, pos + w)):
+                e.px[j] = add(e.px[j], hsv(hue, 220))
             hue += 32
 
 
@@ -283,9 +308,9 @@ class PingPong(Pattern):
     def frame(self, e):
         n = e.n
         fill(e.px, 0)
-        w = min(n, 1 + e.I // 50)
+        w = min(n, kn(e, 1 + e.I // 50))
         span = max(1, n - w)
-        p = (e.t // 14) % (2 * span)
+        p = int(e.t * e.k / 14) % (2 * span)
         pos = p if p < span else 2 * span - p
         c = e.c[0] if p < span else e.c[1]
         for k in range(w):
@@ -316,7 +341,7 @@ class RainbowChase(Pattern):
         q = (e.t // 90) % 3
         off = e.t // 20
         for i in range(e.n):
-            e.px[i] = hsv(i * 4 + off) if (i + q) % 3 == 0 else 0
+            e.px[i] = hsv(i * 240 // e.n + off) if (i + q) % 3 == 0 else 0
 
 
 @pattern("plasma", "Plasma", "Rainbow", 0)
@@ -324,8 +349,10 @@ class Plasma(Pattern):
     def frame(self, e):
         t = e.t // 10
         k = 3 + e.I // 32
+        sc = 1.0 / e.k if e.k > 1 else 1.0     # same waves per strip on any length
         for i in range(e.n):
-            v = sin8(i * k + t) + sin8(i * 2 - t * 2 // 3) + cos8(i * k // 2 + t // 2)
+            x = i * sc
+            v = sin8(x * k + t) + sin8(x * 2 - t * 2 // 3) + cos8(x * k / 2 + t / 2)
             e.px[i] = hsv(v // 3 + t // 4)
 
 
@@ -336,7 +363,7 @@ class RainbowGlitter(Pattern):
         off = e.t // 12
         for i in range(n):
             e.px[i] = hsv(i * 255 // n + off)
-        if r8() < 40 + e.I // 2:
+        for _ in range(kcount(e, (40 + e.I // 2) / 256)):
             e.px[rnd(n)] = 0xFFFFFF
 
 
@@ -359,7 +386,7 @@ class Twinkle(Pattern):
         n = e.n
         lvl, d = self.lvl, self.dir
         step = max(1, e.dt // 3)
-        if r8() < 20 + e.I // 2:
+        for _ in range(kcount(e, (20 + e.I // 2) / 256)):
             i = rnd(n)
             if lvl[i] == 0:
                 d[i] = 1
@@ -384,16 +411,15 @@ class Twinkle(Pattern):
 class Sparkle(Pattern):
     def frame(self, e):
         fill(e.px, e.c[1])
-        for _ in range(1 + e.I // 64):
-            if r8() < 160:
-                e.px[rnd(e.n)] = e.c[0]
+        for _ in range(kcount(e, (1 + e.I // 64) * 0.625)):
+            e.px[rnd(e.n)] = e.c[0]
 
 
 @pattern("confetti", "Confetti", "Sparkle", 0)
 class Confetti(Pattern):
     def frame(self, e):
         fade_all(e.px, 12)
-        for _ in range(1 + e.I // 96):
+        for _ in range(kcount(e, 1 + e.I // 96)):
             e.px[rnd(e.n)] = hsv(e.t // 40 + rnd(64), 200)
 
 
@@ -445,7 +471,7 @@ class Dissolve(Pattern):
 
     def frame(self, e):
         n = e.n
-        for _ in range(1 + e.I // 50):
+        for _ in range(kcount(e, 1 + e.I // 50)):
             i = rnd(n)
             if self.state[i] != self.target:
                 self.state[i] = self.target
@@ -462,25 +488,35 @@ class Dissolve(Pattern):
 # ------------------------------------------------------------------ NATURE
 @pattern("fire", "Fire", "Nature", 0)
 class Fire(Pattern):
+    # The flame is simulated on at most 60 cells (what it was tuned for) and
+    # stretched over the strip, so a 300-LED strip burns along its whole length.
     def setup(self, e):
-        self.heat = bytearray(e.n)
+        self.m = min(e.n, 60)
+        self.heat = bytearray(self.m)
 
     def frame(self, e):
-        n = e.n
+        m = self.m
         h = self.heat
         cooling = 30 + (255 - e.I) // 4
-        cmax = cooling * 10 // n + 2
-        for i in range(n):
+        cmax = cooling * 10 // m + 2
+        for i in range(m):
             c = rnd(cmax)
             h[i] = h[i] - c if h[i] > c else 0
-        for k in range(n - 1, 1, -1):
+        for k in range(m - 1, 1, -1):
             h[k] = (h[k - 1] + h[k - 2] + h[k - 2]) // 3
         if r8() < 120:
-            y = rnd(min(7, n))
+            y = rnd(min(7, m))
             v = h[y] + 160 + rnd(95)
             h[y] = v if v < 255 else 255
+        n = e.n
+        step = (m - 1) / (n - 1) if n > 1 else 0
         for i in range(n):
-            t = h[i] * 191 // 255
+            p = i * step
+            j = int(p)
+            hv = h[j]
+            if j + 1 < m:
+                hv += int((h[j + 1] - hv) * (p - j))
+            t = hv * 191 // 255
             ramp = (t & 63) << 2
             if t > 128:
                 e.px[i] = (255 << 16) | (255 << 8) | ramp
@@ -550,14 +586,30 @@ class Sunrise(Pattern):
 
 @pattern("rain", "Rain", "Nature", 1)
 class Rain(Pattern):
+    # Drops fall from the far end toward LED 0, each with a short fading trail.
+    # Speed and trail length are in "strip lengths", so any strip looks the same.
+    def setup(self, e):
+        self.drops = []
+
     def frame(self, e):
         n = e.n
-        if r8() < 30 + e.I // 3:
-            e.px[n - 1] = e.c[0]
-        elif (e.t // 30) % 2:
-            e.px[n - 1] = scale(e.px[n - 1], 120)
-        for i in range(n - 1):
-            e.px[i] = scale(e.px[i + 1], 220) if e.px[i + 1] else scale(e.px[i], 160)
+        fill(e.px, 0)
+        k = e.k if e.k > 1 else 1.0
+        if r8() < 6 + e.I // 10 and len(self.drops) < 20:
+            self.drops.append([float(n - 1), (0.8 + rnd(50) / 100) * k])
+        trail = kn(e, 6)
+        alive = []
+        for d in self.drops:
+            d[0] -= d[1] * e.dt / 25
+            head = int(d[0])
+            if head + trail < 0:
+                continue
+            alive.append(d)
+            for j in range(trail):
+                p = head + j
+                if 0 <= p < n:
+                    e.px[p] = add(e.px[p], scale(e.c[0], 256 - j * 240 // trail))
+        self.drops = alive
 
 
 # ------------------------------------------------------------------ HOLIDAY
@@ -568,7 +620,7 @@ class Christmas(Pattern):
         for i in range(e.n):
             base = 0xFF0000 if ((i // 2) + off) & 1 else 0x00B020
             e.px[i] = base
-        if r8() < 80:
+        for _ in range(kcount(e, 80 / 256)):
             e.px[rnd(e.n)] = 0xFFFFC0
 
 
@@ -588,7 +640,7 @@ class Halloween(Pattern):
         for i in range(e.n):
             v = sin8(i * 11 + t)
             e.px[i] = blend(0xFF4000, 0x6000A0, v)
-        if r8() < 25:
+        for _ in range(kcount(e, 25 / 256)):
             e.px[rnd(e.n)] = 0x40FF00
 
 
@@ -620,12 +672,13 @@ class RedAlert(Pattern):
         n = e.n
         mid = (n - 1) / 2
         p = e.t % 1500
-        front = p * (mid + 4) / 900.0
+        band = 4 * e.k if e.k > 1 else 4.0
+        front = p * (mid + band) / 900.0
         for i in range(n):
             d = abs(i - mid)
             dist = front - d
-            if 0 <= dist < 4 and p < 1100:
-                v = 255 - int(dist * 60)
+            if 0 <= dist < band and p < 1100:
+                v = 255 - int(dist * 240 / band)
             else:
                 v = 18
             e.px[i] = scale(self.color, v)
@@ -647,7 +700,7 @@ class WarpCore(Pattern):
         n = e.n
         mid = (n - 1) / 2
         t = e.t
-        wl = 6 + e.I // 20
+        wl = (6 + e.I // 20) * (e.k if e.k > 1 else 1)
         base = scale(e.c[0], 40)
         for i in range(n):
             d = abs(i - mid)
@@ -655,7 +708,7 @@ class WarpCore(Pattern):
             v = sin8(ph)
             v = (v * v) >> 8
             c = add(base, scale(e.c[0], v))
-            if d < 1.5:
+            if d < 1.5 * (e.k if e.k > 1 else 1):
                 c = add(c, scale(0xFFFFFF, sin8(t // 4) // 2))
             e.px[i] = c
 
@@ -688,7 +741,7 @@ class Phaser(Pattern):
         fill(e.px, 0)
         if cyc < 1000:  # charge at emitter
             v = cyc * 255 // 1000
-            for k in range(min(3, n)):
+            for k in range(min(kn(e, 3), n)):
                 e.px[k] = scale(e.c[0], v)
         elif cyc < 1500:  # beam travels
             reach = (cyc - 1000) * n // 500
@@ -710,9 +763,9 @@ class LcarsPanel(Pattern):
         self.seg = []
         i = 0
         while i < e.n:
-            ln = 2 + rnd(6)
+            ln = kn(e, 2 + rnd(6))
             self.seg.append([i, ln, LCARS[rnd(len(LCARS))], 255])
-            i += ln + 1
+            i += ln + kn(e, 1)
         self.wait = 0
 
     def frame(self, e):
@@ -721,7 +774,7 @@ class LcarsPanel(Pattern):
             s = self.seg[rnd(len(self.seg))]
             s[2] = LCARS[rnd(len(LCARS))]
             s[3] = 60 if r8() < 70 else 255
-            self.wait = 80 + rnd(400 - e.I)
+            self.wait = int((80 + rnd(400 - e.I)) / max(1.0, e.k / 2))
         fill(e.px, 0)
         for s in self.seg:
             c = scale(s[2], s[3])
@@ -734,8 +787,9 @@ class Tricorder(Pattern):
     def frame(self, e):
         n = e.n
         fade_all(e.px, 30)
-        pos = (e.t // 20) % n
-        e.px[pos] = e.c[0]
+        pos = int(e.t * e.k / 20) % n
+        for j in range(kn(e, 1)):
+            e.px[(pos - j) % n] = e.c[0]
         if (e.t // 50) % 7 == 0:
             e.px[rnd(n)] = LCARS[rnd(len(LCARS))]
 
@@ -795,9 +849,11 @@ class Ripple(Pattern):
         if self.step < maxs:
             v = 255 - self.step * 255 // maxs
             c = hsv(self.hue, 255, v)
-            for j in (self.center + self.step, self.center - self.step):
-                if 0 <= j < n:
-                    e.px[j] = add(e.px[j], c)
+            w = kn(e, 1)
+            for j0 in (self.center + self.step * w, self.center - self.step * w):
+                for j in range(j0, j0 + w):
+                    if 0 <= j < n:
+                        e.px[j] = add(e.px[j], c)
             self.step += 1
         else:
             self.step = -1
@@ -829,7 +885,9 @@ class Fireworks(Pattern):
             s[2] -= e.dt // 6 + 1
             j = int(s[0])
             if s[2] > 0 and 0 <= j < n:
-                e.px[j] = add(e.px[j], scale(s[3], s[2]))
+                c = scale(s[3], s[2])
+                for jj in range(j, min(n, j + kn(e, 1))):
+                    e.px[jj] = add(e.px[jj], c)
                 alive.append(s)
         self.sparks = alive
 

@@ -20,7 +20,8 @@ import hue
 
 
 async def main():
-    strip = Strip(config.LED_PIN, config.NUM_LEDS, config.COLOR_ORDER)
+    strip = Strip(config.LED_PIN, config.NUM_LEDS, config.COLOR_ORDER,
+                  use_dma=getattr(config, "LED_DMA", True))
     eng = Engine(strip, config)
     asyncio.create_task(eng.run())                 # lights come back immediately
     asyncio.create_task(button.run(eng, config))   # switch works even without Wi-Fi

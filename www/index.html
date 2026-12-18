@@ -279,6 +279,7 @@ body.alert .bars div{background:#cc2222!important}
         <div class="sh"><div class="cap-l"></div><h2>SYSTEM DIAGNOSTICS</h2><div class="rest num">05</div></div>
         <div class="readout" id="readout"></div>
         <div class="hint" id="alexaNames" style="margin:-8px 0 16px;color:var(--a3)"></div>
+        <div class="hint" id="alexaLog" style="margin:-8px 0 16px;color:var(--a6)"></div>
         <div class="subh">INTERFACE THEME</div>
         <div class="row" id="themes"></div>
         <div class="subh">AUDIO</div>
@@ -516,6 +517,8 @@ function render(st){
     rows.push(["ALEXA BRIDGE", ax ? "ACTIVE · " + ax.devices + " DEVICES" : "OFFLINE"]);
     if(ax){ rows.push(["ECHO DISCOVERY", ago(ax.last_search)], ["LAST ALEXA COMMAND", ago(ax.last_api)]); }
     $("#alexaNames").textContent = ax ? "VOICE NAMES: " + ax.names.join(" · ") : "ALEXA SUPPORT IS OFF (SEE CONFIG.PY)";
+    $("#alexaLog").textContent = ax && ax.recent && ax.recent.length
+      ? "RECENT ALEXA COMMANDS: " + ax.recent.map(r => r.device + " " + r.cmd + " (" + ago(r.ago) + ")").join(" · ") : "";
     $("#readout").innerHTML = rows.map(([k,v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
   }
 }

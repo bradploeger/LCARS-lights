@@ -95,7 +95,7 @@ The Pico pretends to be a Philips Hue bridge on your network. Alexa supports Hue
 1. In `config.py`, keep `ALEXA_ENABLED = True` and `HTTP_PORT = 80`. Choose the voice names in `ALEXA_NAME` and `ALEXA_PATTERNS`.
 2. Copy the files and restart the Pico. It must be on your home Wi-Fi, because Alexa support turns off in access-point mode.
 3. In the Alexa app, go to **Devices → + → Add Device → Philips Hue**. Choose the **Hue Bridge V1 (round)** option and let it search. You can also just say **"Alexa, discover devices."**
-4. On the web page under SYSTEM, **ECHO DISCOVERY** shows when an Echo last searched for the Pico. If it says NEVER, the Echo isn't reaching the Pico (see below).
+4. On the web page under SYSTEM, **ECHO DISCOVERY** shows when an Echo last searched for the Pico. If it says NEVER, the Echo isn't reaching the Pico (see below). The SYSTEM section also lists the last few commands Alexa sent, which shows what a voice command actually did.
 
 **What you can say** (with the default names):
 * "Alexa, turn on / off the strip lights"
@@ -104,6 +104,7 @@ The Pico pretends to be a Philips Hue bridge on your network. Alexa supports Hue
 * "Alexa, set the strip lights to warm white" / "cool white"
 * "Alexa, turn on red alert" / "warp core" / "rainbow lights" / "fireplace" / "candle light" (switches to that pattern)
 * "Alexa, turn off red alert" (turns the strip off only if Red Alert is the pattern running)
+* If you put these devices in an Alexa group, "Alexa, turn on <group>" keeps the pattern that was already running, instead of jumping to whichever pattern device Alexa happened to switch on last.
 
 You can also group these with your other lights in the Alexa app, and use them in Alexa routines.
 
@@ -185,6 +186,11 @@ It appears in the web page automatically.
 * **Red and green swapped:** set `COLOR_ORDER = "RGB"`.
 * **First LED flickers or colors are random:** add a level shifter, and check the common ground.
 * **Low frame rate on very long strips (300+):** lower `FPS` to 25–30.
+* **Occasional flicker:** firmware 1.2 sends LED data with DMA (`LED_DMA` in `config.py`) so Wi-Fi activity can't interrupt a frame, and its current limiter no longer pulses. If flicker remains, check the wiring, starting with the most common causes:
+  1. **Common ground.** If the Pico and the strip have separate power supplies, connect their grounds together.
+  2. **Level shifter.** Put a 74AHCT125 (or similar) between GP0 and the strip's DIN, so the strip gets a 5 V data signal.
+  3. **Data line.** Keep the 330 Ω resistor close to DIN, and keep the data wire short.
+  4. **Power injection.** On long strips, feed 5 V at both ends (and the middle of a 300-LED strip), so the far end doesn't sag.
 * **Can't reach `.local`:** use the IP address; some Android versions don't resolve `.local` names.
 * **See errors:** connect with Thonny and press Stop/Run to see the console output.
 

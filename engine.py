@@ -5,7 +5,7 @@ import asyncio
 import patterns
 from colors import to_hex, from_hex
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 STATE_FILE = "state.json"
 PRESET_FILE = "presets.json"
 PRESET_SLOTS = 8
@@ -46,6 +46,8 @@ class Engine:
         self.strip = strip
         self.cfg = cfg
         self.n = cfg.NUM_LEDS
+        # size factor: patterns were designed on 60 LEDs; k scales them to this strip
+        self.k = self.n / 60.0
         self.px = [0] * self.n
         self.c = list(DEFAULT_STATE["colors"])
         self.on = True
@@ -221,15 +223,21 @@ class Engine:
                     print("pattern error", self.pid, ex)
                     self.set_pattern("solid")
                 lv = self.level
-                bri = int(self.brightness * lv * lv * self.limit) + 1
-                total = self.strip.show(self.px, bri)
-                ma = total * 20 // 255 + self.n
-                self.milliamps = ma
+                want = self.brightness * lv * lv        # brightness before limiting
+                bri = max(1, int(want * self.limit))
+                raw = self.strip.show(self.px, bri)
+                per_bri = raw * 20 / 255 / 256          # mA per brightness step
+                self.milliamps = int(per_bri * bri) + self.n
                 if max_ma > 0:
-                    if ma > max_ma:
-                        self.limit = max(0.05, self.limit * max_ma / ma)
-                    elif self.limit < 1.0:
-                        self.limit = min(1.0, self.limit * 1.02)
+                    # Limit from the frame's own content (not from the last
+                    # limited frame), so it never pumps up and down: drop at
+                    # once when needed, recover smoothly.
+                    budget = max_ma - self.n
+                    target = 1.0 if per_bri * want <= budget else max(0.05, budget / (per_bri * want))
+                    if target < self.limit:
+                        self.limit = target
+                    else:
+                        self.limit += (target - self.limit) * 0.05
                 self._blank = False
             elif not self._blank:
                 self.strip.clear()

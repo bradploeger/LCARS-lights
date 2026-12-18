@@ -27,6 +27,8 @@ _cfg = None
 _mac = b"\x00\x00\x00\x00\x00\x00"
 _devices = []           # [(name, pattern_id or None)]
 _light = {"hue": 0, "sat": 0, "ct": 370, "xy": [0.3127, 0.329], "mode": "hs"}
+_recent = []            # last few Alexa commands, newest first: [ticks, device, text]
+_burst = [None, None, set()]   # [ticks of last "on", pattern before the burst, devices]
 last_search = None      # ticks of the last discovery request from an Echo
 last_api = None         # ticks of the last Hue API call
 searches = 0
@@ -57,7 +59,26 @@ def status():
         return -1 if t is None else time.ticks_diff(now, t) // 1000
     return {"devices": len(_devices), "names": [d[0] for d in _devices],
             "last_search": ago(last_search), "last_api": ago(last_api),
-            "searches": searches}
+            "searches": searches,
+            "recent": [{"ago": ago(r[0]), "device": r[1], "cmd": r[2]} for r in _recent]}
+
+
+def _describe(body):
+    parts = []
+    if "on" in body:
+        parts.append("on" if body["on"] else "off")
+    if "bri" in body:
+        parts.append("%d%%" % (int(body["bri"]) * 100 // 254))
+    if "hue" in body or "xy" in body:
+        parts.append("color")
+    if "ct" in body:
+        parts.append("white")
+    return " ".join(parts) or "?"
+
+
+def _log(name, body):
+    _recent.insert(0, [time.ticks_ms(), name, _describe(body)])
+    del _recent[8:]
 
 
 # ------------------------------------------------------------ identifiers
@@ -162,6 +183,19 @@ def _set_state(idx, body):
     lid = _light_id(idx + 1)
     changes = {}
     ok = []
+    _log(name, body)
+
+    # Alexa groups: "turn on <group>" switches every device in the group on
+    # within a second or two. Without this, whichever pattern device happens
+    # to be processed last would win. If two or more of our devices are
+    # switched on in one burst, keep the pattern that was running before.
+    now = time.ticks_ms()
+    if body.get("on") is True:
+        if _burst[0] is None or time.ticks_diff(now, _burst[0]) > 2000:
+            _burst[1] = _e.pid
+            _burst[2] = set()
+        _burst[0] = now
+        _burst[2].add(idx)
 
     if "bri" in body:
         changes["brightness"] = max(1, min(255, int(body["bri"])))
@@ -202,6 +236,8 @@ def _set_state(idx, body):
 
     if changes:
         _e.apply(changes)
+    if body.get("on") is True and len(_burst[2]) >= 2 and _burst[1] and _e.pid != _burst[1]:
+        _e.apply({"pattern": _burst[1]})
     for k in body:
         v = body[k]
         if k == "bri":

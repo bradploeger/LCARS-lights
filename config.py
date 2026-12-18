@@ -21,6 +21,11 @@ LED_PIN = 0                   # GPIO number for the strip's DIN (GP0 = physical 
 COLOR_ORDER = "GRB"           # WS2812B is GRB; change to "RGB" if red/green look swapped
 FPS = 40                      # animation frame rate
 
+# Send LED data with the RP2040's DMA so Wi-Fi activity can't interrupt a frame
+# (prevents occasional flicker, especially on long strips). Needs MicroPython
+# 1.21 or newer; older firmware falls back automatically. Set False to disable.
+LED_DMA = True
+
 # Rough current limiter. Each WS2812B LED can draw ~60 mA at full white.
 # Set this to what your 5 V power supply can deliver (minus a margin).
 # 0 disables the limiter.
@@ -62,7 +67,7 @@ ALEXA_NAME = "Strip Lights"
 ALEXA_PATTERNS = [
     ("Red Alert", "red_alert"),
     ("Warp Core", "warp_core"),
-    ("Rainbow Lights", "rainbow_cycle"),
+    ("Rainbow Lights", "plasma"),
     ("Fireplace", "fire"),
     ("Candle Light", "candle"),
 ]
