@@ -64,12 +64,14 @@ ALEXA_NAME = "Strip Lights"
 # "Alexa, turn on red alert" / "Alexa, turn off red alert".
 # Format: ("name Alexa hears", "pattern id")  - up to 14 entries.
 # Pattern ids are listed at http://<pico address>/api/patterns
-# Pick names that don't clash with your other smart devices.
+# Pick names that don't clash with your other smart devices. Avoid names with
+# "light(s)" or a color word in them (e.g. "Rainbow Lights"): Alexa hears those
+# as "set <your lights> to <a color>" and never reaches the pattern device.
 # If you rename or reorder these, delete the old ones in the Alexa app and discover again.
 ALEXA_PATTERNS = [
     ("Red Alert", "red_alert"),
     ("Warp Core", "warp_core"),
-    ("Rainbow Lights", "plasma"),
+    ("Plasma", "plasma"),
     ("Fireplace", "fire"),
     ("Candle Light", "candle"),
 ]

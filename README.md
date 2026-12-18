@@ -108,7 +108,7 @@ The Pico pretends to be a Philips Hue bridge on your network. Alexa supports Hue
 * "Alexa, set the strip lights to 30 percent"
 * "Alexa, set the strip lights to purple" (changes the primary color; if the current pattern ignores your colors, it switches to Solid)
 * "Alexa, set the strip lights to warm white" / "cool white"
-* "Alexa, turn on red alert" / "warp core" / "rainbow lights" / "fireplace" / "candle light" (switches to that pattern)
+* "Alexa, turn on red alert" / "warp core" / "plasma" / "fireplace" / "candle light" (switches to that pattern)
 * "Alexa, turn off red alert" (turns the strip off only if Red Alert is the pattern running)
 * If you put these devices in an Alexa group, "Alexa, turn on <group>" keeps the pattern that was already running, instead of jumping to whichever pattern device Alexa happened to switch on last.
 
@@ -119,6 +119,7 @@ You can also group these with your other lights in the Alexa app, and use them i
 * An **Echo Show on its own** may refuse Hue lights without a real Hue bridge. An Echo Dot on the same account usually solves this.
 * The router must pass **multicast** traffic. Turn off "AP/client isolation" and any "multicast/IGMP snooping" setting that blocks it. A separate guest network won't work.
 * If you rename or reorder `ALEXA_PATTERNS`, delete the old devices in the Alexa app and discover again.
+* **A pattern name sets a color instead.** Names containing "lights" or a color word (like "Rainbow Lights") get heard as "set your strip lights to a color". The SYSTEM panel's Recent Alexa commands line shows this as "Strip Lights on color". Rename the device to something like "Plasma".
 * Amazon sometimes changes how Echo discovery works, which has broken this kind of setup for others before. If it stops working, the web page, the switch and the HTTP API are unaffected.
 
 ## 7. HTTP API
