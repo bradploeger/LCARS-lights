@@ -10,7 +10,12 @@ import gc
 import time
 import asyncio
 import machine
-import config
+try:
+    import config
+except ImportError:
+    print("LCARS LIGHTS: config.py is missing. Copy config.py.example to config.py,")
+    print("edit your Wi-Fi details and LED count, and copy it to the Pico.")
+    raise SystemExit
 from ws2812 import Strip
 from engine import Engine
 import button

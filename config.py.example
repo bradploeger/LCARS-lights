@@ -1,6 +1,8 @@
 # ============================================================
 #  LCARS LIGHTS - configuration
-#  Edit this file, then copy it to the Pico W with the rest.
+#  Copy this file to config.py, edit config.py, then copy it to the
+#  Pico W with the rest. config.py is ignored by git, so your Wi-Fi
+#  password never ends up in the repository.
 # ============================================================
 
 # --- Wi-Fi (your home network) ---

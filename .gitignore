@@ -3,3 +3,6 @@ __pycache__/
 state.json
 presets.json
 .DS_Store
+
+# Your own settings (Wi-Fi password etc.). Start from config.py.example.
+config.py

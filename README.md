@@ -45,7 +45,13 @@ A MicroPython program for the Pico W that runs a WS2812B LED strip. You control 
 
 ## 3. Configure
 
-Edit `config.py`. At minimum, set:
+Your settings live in `config.py`, which is **not** in the repository, so your Wi-Fi password stays private. Create it from the example:
+
+```bash
+cp config.py.example config.py        # Windows: copy config.py.example config.py
+```
+
+Then edit `config.py`. At minimum, set:
 
 ```python
 WIFI_SSID = "YourNetworkName"
@@ -53,11 +59,11 @@ WIFI_PASSWORD = "YourNetworkPassword"
 NUM_LEDS = 60
 ```
 
-The pins, color order, current limit, button behavior and access-point details are all in the same file.
+The pins, color order, current limit, button behavior and access-point details are all in the same file. Git ignores `config.py`, so `git pull` never touches it. When a new version adds a setting, compare your file with `config.py.example` and copy over anything new.
 
 ## 4. Copy the files
 
-**With Thonny** (easiest): open Thonny, choose *Run → Configure interpreter → MicroPython (Raspberry Pi Pico)*. Then in the *Files* pane, select every `.py` file and the `www` folder, right-click and choose **Upload to /**.
+**With Thonny** (easiest): open Thonny, choose *Run → Configure interpreter → MicroPython (Raspberry Pi Pico)*. Then in the *Files* pane, select every `.py` file (including your `config.py`, not the `.example`) and the `www` folder, right-click and choose **Upload to /**.
 
 **With mpremote:**
 ```bash
