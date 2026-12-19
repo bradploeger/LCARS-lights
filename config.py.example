@@ -74,6 +74,6 @@ ALEXA_PATTERNS = [
     ("Red Alert", "red_alert"),
     ("Warp Core", "warp_core"),
     ("Plasma", "plasma"),
-    ("Embers", "fire"),
+    ("Cave", "fire"),         # DS9: the Fire Caves of Bajor
     ("Ghost", "candle"),      # TNG "Sub Rosa": Dr. Crusher and the ghost in the candle
 ]
