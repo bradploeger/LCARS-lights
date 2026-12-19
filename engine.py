@@ -5,7 +5,7 @@ import asyncio
 import patterns
 from colors import to_hex, from_hex
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 STATE_FILE = "state.json"
 PRESET_FILE = "presets.json"
 PRESET_SLOTS = 8

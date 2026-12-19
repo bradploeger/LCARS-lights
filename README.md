@@ -25,14 +25,15 @@ A MicroPython program for the Pico W that runs a WS2812B LED strip. You control 
  5 V PSU (−) ──────────────┬──────────── Strip GND
                            └──── Pico GND  (pin 38)   ← REQUIRED common ground
 
- Pico GP0  (pin 1) ──[330 Ω]──────────── Strip DIN   (data in, the arrow end)
+ Pico GP16 (pin 21) ──[330 Ω]─────────── Strip DIN   (data in, the arrow end)
 
- Pico GP15 (pin 20) ──── switch ──── Pico GND (pin 18 or 23)
+ Pico GP17 (pin 22) ──── switch ──── Pico GND (pin 23)
 ```
 
+* Every connection uses pins 21–40, the row of pins down one side of the Pico (GP16, GP17, GND, VSYS). On a carrier board such as the OSOYOO, all the wires land on one terminal strip. Firmware before 1.2.1 used GP0 and GP15; to keep that wiring, set `LED_PIN = 0` and `BUTTON_PIN = 15` in your `config.py`.
 * **Common ground is required.** Without it the data signal won't work.
 * Put a **1000 µF capacitor** across the strip's +5V and GND near where power comes in.
-* **Logic level:** the Pico sends 3.3 V data. Most WS2812B strips accept that, but some don't (you'll see flicker or wrong colors). If yours doesn't, add a 74AHCT125 or 74HCT245 level shifter between GP0 and DIN.
+* **Logic level:** the Pico sends 3.3 V data. Most WS2812B strips accept that, but some don't (you'll see flicker or wrong colors). If yours doesn't, add a 74AHCT125 or 74HCT245 level shifter between GP16 and DIN.
 * **Power:** each LED can draw up to ~60 mA at full white. 60 LEDs ≈ 3.6 A. Set `MAX_MILLIAMPS` in `config.py` to match your supply. On long strips, feed 5 V in at both ends.
 * \*If you power the Pico through VSYS from the 5 V supply, don't plug in USB at the same time unless you add a Schottky diode on VSYS (see the Pico W datasheet). The simplest setup is to power the Pico from USB and the strip from its own supply, with the grounds joined.
 * The switch needs no resistor. The Pico's internal pull-up is used.
@@ -48,10 +49,10 @@ The author built his LCARS Lights with the parts below, or parts like them. He r
 | Pico carrier board | [OSOYOO Breakout Board for Pico Series v1.0](https://osoyoo.com/?p=58509) | [DFRobot Terminal Block Board for Pico (DFR0924)](https://www.digikey.com/en/products/detail/dfrobot/DFR0924/18069306) | Both boards take 7 V or more on a barrel jack or screw terminal and make the Pico's power, so one 12 V supply runs everything. Both put every pin on a screw terminal and light an LED for each pin. The OSOYOO board also comes with a clear acrylic mounting plate, an on/off switch and a reset button. Its onboard 5 V converter delivers up to 2 A, so use it for the Pico only, never for the strip. |
 | Power supply | ALITOVE ALT-1205, 12 V DC, 5 A (60 W) | [Adafruit 12 V 5 A switching supply (#352)](https://www.adafruit.com/products/352) | Use a 2.1 mm center-positive barrel plug. The OSOYOO board accepts 7–12 V (18 V at most). |
 | 12 V → 5 V converter for the strip | Any converter rated for your strip's current | [Pololu 5 V, 9 A step-down regulator D24V90F5 (#2866)](https://www.pololu.com/product/2866) | 300 LEDs at full white can draw far more than any small converter supplies. Set `MAX_MILLIAMPS` in `config.py` below the converter's rating. |
-| On/off button | Square panel button with a pre-wired two-wire lead | [Adafruit 16 mm panel-mount momentary pushbutton, black (#1505)](https://www.adafruit.com/products/1505) | Any normally-open momentary button works. Wire one side to the GP15 terminal and the other to a GND terminal. |
+| On/off button | Square panel button with a pre-wired two-wire lead | [Adafruit 16 mm panel-mount momentary pushbutton, black (#1505)](https://www.adafruit.com/products/1505) | Any normally-open momentary button works. Wire one side to the GP17 terminal and the other to the GND terminal beside it. |
 | Strip connector | 3-pin JST SM plug and socket | [Adafruit 3-pin JST SM plug + receptacle set (#1663)](https://www.adafruit.com/products/1663) | Most WS2812B strips ship with this connector, so you can unplug the strip from the controller. |
 
-**Wiring with a carrier board.** Plug the 12 V supply into the carrier board's barrel jack, and feed the same 12 V to the strip's 5 V converter. Run the converter's 5 V output to the strip's +5V and GND, and join the strip's GND to a GND terminal on the carrier board. Connect the GP0 terminal through the 330 Ω resistor to the strip's DIN, and the button between GP15 and GND. Leave the board's 3V3/5V selector on 3V3; it sets only the voltage on the red V header pins. Switch the board off before you plug in a USB cable, so the USB port and the 12 V supply never feed the Pico at the same time.
+**Wiring with a carrier board.** Plug the 12 V supply into the carrier board's barrel jack, and feed the same 12 V to the strip's 5 V converter. Run the converter's 5 V output to the strip's +5V and GND, and join the strip's GND to a GND terminal on the carrier board. Connect the GP16 terminal through the 330 Ω resistor to the strip's DIN, and the button between GP17 and the GND terminal next to it. All of these land on the board's left-hand terminal strip. Leave the board's 3V3/5V selector on 3V3; it sets only the voltage on the red V header pins. Switch the board off before you plug in a USB cable, so the USB port and the 12 V supply never feed the Pico at the same time.
 
 ## 2. Install MicroPython on the Pico W
 
@@ -211,7 +212,7 @@ It appears in the web page automatically.
 * **Low frame rate on very long strips (300+):** lower `FPS` to 25–30.
 * **Occasional flicker:** firmware 1.2 sends LED data with DMA (`LED_DMA` in `config.py`) so Wi-Fi activity can't interrupt a frame, and its current limiter no longer pulses. If flicker remains, check the wiring, starting with the most common causes:
   1. **Common ground.** If the Pico and the strip have separate power supplies, connect their grounds together.
-  2. **Level shifter.** Put a 74AHCT125 (or similar) between GP0 and the strip's DIN, so the strip gets a 5 V data signal.
+  2. **Level shifter.** Put a 74AHCT125 (or similar) between GP16 and the strip's DIN, so the strip gets a 5 V data signal.
   3. **Data line.** Keep the 330 Ω resistor close to DIN, and keep the data wire short.
   4. **Power injection.** On long strips, feed 5 V at both ends (and the middle of a 300-LED strip), so the far end doesn't sag.
 * **Can't reach `.local`:** use the IP address; some Android versions don't resolve `.local` names.
