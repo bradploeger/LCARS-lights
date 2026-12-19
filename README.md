@@ -106,7 +106,7 @@ When the Pico starts, the lights come back with your last settings. The onboard 
 
 * Open **http://lcars-lights.local** (works on most networks) or the IP address shown.
 * Your router can give the Pico a fixed address (a "DHCP reservation") so it never changes.
-* If Wi-Fi fails, join the **LCARS-LIGHTS** network (password `engage1701`) and open **http://192.168.4.1**.
+* If Wi-Fi fails, join the **LCARS-LIGHTS** network (password `makeitso1701d`) and open **http://192.168.4.1**.
 
 **Switch:** a short press skips to the next pattern; if the lights are off, it turns them back on with the last pattern. Holding the switch for 0.8 s turns the lights on or off. To swap the two, set `LONG_PRESS_POWER = False`. To use the switch only for on/off, set `LONG_PRESS_NEXT_PATTERN = False`, and it will then toggle the moment it's pressed.
 

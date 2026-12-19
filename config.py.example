@@ -15,7 +15,7 @@ HOSTNAME = "lcars-lights"     # try http://lcars-lights.local on most networks
 # its own access point so you can still control the lights (http://192.168.4.1)
 WIFI_TIMEOUT = 20
 AP_SSID = "LCARS-LIGHTS"
-AP_PASSWORD = "engage1701"    # at least 8 characters
+AP_PASSWORD = "makeitso1701d" # at least 8 characters
 
 # --- LED strip ---
 NUM_LEDS = 60                 # number of LEDs on the strip
