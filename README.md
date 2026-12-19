@@ -127,7 +127,7 @@ The Pico pretends to be a Philips Hue bridge on your network. Alexa supports Hue
 * "Alexa, set the strip lights to 30 percent"
 * "Alexa, set the strip lights to purple" (changes the primary color; if the current pattern ignores your colors, it switches to Solid)
 * "Alexa, set the strip lights to warm white" / "cool white"
-* "Alexa, turn on red alert" / "warp core" / "plasma" / "fireplace" / "ghost" (switches to that pattern; "Ghost" is the candle, after the TNG episode "Sub Rosa")
+* "Alexa, turn on red alert" / "warp core" / "plasma" / "embers" / "ghost" (switches to that pattern; "Ghost" is the candle, after the TNG episode "Sub Rosa")
 * "Alexa, turn off red alert" (turns the strip off only if Red Alert is the pattern running)
 * If you put these devices in an Alexa group, "Alexa, turn on <group>" keeps the pattern that was already running, instead of jumping to whichever pattern device Alexa happened to switch on last.
 

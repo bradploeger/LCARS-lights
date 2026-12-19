@@ -67,11 +67,13 @@ ALEXA_NAME = "Strip Lights"
 # Pick names that don't clash with your other smart devices. Avoid names with
 # "light(s)" or a color word in them (e.g. "Rainbow Lights"): Alexa hears those
 # as "set <your lights> to <a color>" and never reaches the pattern device.
+# Also avoid appliance words such as "fireplace", "fan" or "TV": Alexa files
+# the device under that appliance type and shows it with the wrong icon.
 # If you rename or reorder these, delete the old ones in the Alexa app and discover again.
 ALEXA_PATTERNS = [
     ("Red Alert", "red_alert"),
     ("Warp Core", "warp_core"),
     ("Plasma", "plasma"),
-    ("Fireplace", "fire"),
+    ("Embers", "fire"),
     ("Ghost", "candle"),      # TNG "Sub Rosa": Dr. Crusher and the ghost in the candle
 ]
