@@ -39,7 +39,7 @@ FADE_MS = 400
 # --- Momentary switch ---
 # Wire one side of the switch to BUTTON_PIN and the other side to GND.
 # The Pico's internal pull-up resistor is used, so no extra parts are needed.
-BUTTON_PIN = 17               # GP17 = physical pin 22; the GND at pin 23 sits right beside it
+BUTTON_PIN = 15               # GP15 = physical pin 20; use the GND at pin 18, two pins away
 BUTTON_ACTIVE_LOW = True      # True when the switch connects the pin to GND
 
 # Short press always toggles the lights on/off.
