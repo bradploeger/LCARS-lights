@@ -1,4 +1,6 @@
-# Momentary switch handling: debounced, short press = toggle, long press = next pattern
+# Momentary switch handling, debounced.
+# Default: short press = next pattern (or on, if the lights are off), long press = on/off.
+# LONG_PRESS_POWER = False restores the old layout: short press = on/off, long press = next pattern.
 import time
 import asyncio
 from machine import Pin
@@ -10,6 +12,19 @@ async def run(engine, cfg):
     active = 0 if cfg.BUTTON_ACTIVE_LOW else 1
     long_enabled = cfg.LONG_PRESS_NEXT_PATTERN
     long_ms = cfg.LONG_PRESS_MS
+    long_power = getattr(cfg, "LONG_PRESS_POWER", True)
+
+    def short_press():
+        if long_power and engine.on:
+            engine.step_pattern(1)
+        else:
+            engine.toggle()
+
+    def long_press():
+        if long_power:
+            engine.toggle()
+        else:
+            engine.step_pattern(1)
 
     stable = pin.value()
     count = 0
@@ -30,14 +45,14 @@ async def run(engine, cfg):
                         engine.toggle()
                 else:                   # released
                     if long_enabled and pressed_at is not None and not long_fired:
-                        engine.toggle()
+                        short_press()
                     pressed_at = None
         else:
             count = 0
 
         if (long_enabled and pressed_at is not None and not long_fired
                 and time.ticks_diff(time.ticks_ms(), pressed_at) >= long_ms):
-            engine.step_pattern(1)
+            long_press()
             long_fired = True
 
         await asyncio.sleep_ms(10)

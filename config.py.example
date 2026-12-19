@@ -42,9 +42,14 @@ FADE_MS = 400
 BUTTON_PIN = 15               # GP15 = physical pin 20; use the GND at pin 18, two pins away
 BUTTON_ACTIVE_LOW = True      # True when the switch connects the pin to GND
 
-# Short press always toggles the lights on/off.
-# If True, holding the button for LONG_PRESS_MS advances to the next pattern.
+# With LONG_PRESS_POWER = True (the default), a short press steps to the next
+# pattern (or turns the lights on, if they're off), and holding the button for
+# LONG_PRESS_MS turns the lights on or off. Set LONG_PRESS_POWER = False to swap:
+# short press = on/off, long press = next pattern.
+# Set LONG_PRESS_NEXT_PATTERN = False to use the button only as an on/off switch
+# that acts the moment it's pressed.
 LONG_PRESS_NEXT_PATTERN = True
+LONG_PRESS_POWER = True
 LONG_PRESS_MS = 800
 
 # --- Web server ---

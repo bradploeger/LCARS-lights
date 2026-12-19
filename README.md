@@ -108,7 +108,7 @@ When the Pico starts, the lights come back with your last settings. The onboard 
 * Your router can give the Pico a fixed address (a "DHCP reservation") so it never changes.
 * If Wi-Fi fails, join the **LCARS-LIGHTS** network (password `engage1701`) and open **http://192.168.4.1**.
 
-**Switch:** a short press toggles the lights on/off. Holding it for 0.8 s skips to the next pattern. To turn that off, set `LONG_PRESS_NEXT_PATTERN = False`, and the switch will then toggle the moment it's pressed.
+**Switch:** a short press skips to the next pattern; if the lights are off, it turns them back on with the last pattern. Holding the switch for 0.8 s turns the lights on or off. To swap the two, set `LONG_PRESS_POWER = False`. To use the switch only for on/off, set `LONG_PRESS_NEXT_PATTERN = False`, and it will then toggle the moment it's pressed.
 
 **Web page:** use CONTROL for power and sliders, COLORS for your three color channels, PATTERNS for the library, PRESETS to save and recall, and SYSTEM for diagnostics, theme choice (Lower Decks, Lower Decks PADD, Picard, Nemesis Blue, Voyager, TNG Classic) and optional beeps. The page checks the Pico every few seconds, so presses of the physical switch appear there too.
 
