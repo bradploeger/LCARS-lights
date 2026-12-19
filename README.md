@@ -44,6 +44,8 @@ The author built his LCARS Lights with the parts below, or parts like them. He r
 
 ![LCARS Lights on an OSOYOO breakout board](docs/images/osoyoo-build.jpg)
 
+*The author's build on the OSOYOO board. The strip plugs into the JST connector at the top: red (+5 V) to VSYS, white (ground) to GND and green (data) to GP16, all on one terminal strip. The switch's red and black leads run to GP15 and GND on the opposite strip. The 12 V supply plugs into the barrel jack at the lower left.*
+
 | Part | What the author used | A similar part you can buy | Notes |
 |---|---|---|---|
 | Pico carrier board | [OSOYOO Breakout Board for Pico Series v1.0](https://osoyoo.com/?p=58509) | [DFRobot Terminal Block Board for Pico (DFR0924)](https://www.digikey.com/en/products/detail/dfrobot/DFR0924/18069306) | Both boards take 7 V or more on a barrel jack or screw terminal and make the Pico's power, so one 12 V supply runs everything. Both put every pin on a screw terminal and light an LED for each pin. The OSOYOO board also comes with a clear acrylic mounting plate, an on/off switch and a reset button. Its onboard 5 V converter delivers up to 2 A. The author runs his 300-LED strip from the board's VSYS terminal, where the board's 5 V converter feeds the Pico, with `MAX_MILLIAMPS` keeping the strip's draw inside that 2 A; for full-brightness white on a long strip, use a separate 5 V converter. |
