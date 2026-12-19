@@ -25,8 +25,9 @@ def rgb(r, g, b):
     return (r << 16) | (g << 8) | b
 
 
-def hsv(h, s=255, v=255):
-    """h, s, v all 0-255"""
+def hsv_spectrum(h, s=255, v=255):
+    """Classic HSV wheel, h, s, v all 0-255. Hue follows the standard color
+    wheel (60 degrees per section), so Alexa and Hue colors map exactly."""
     h = int(h) & 255
     if s <= 0:
         return v * 0x010101
@@ -46,6 +47,53 @@ def hsv(h, s=255, v=255):
     if region == 4:
         return (t << 16) | (p << 8) | v
     return (v << 16) | (p << 8) | q
+
+
+# Rainbow wheel, after FastLED's "rainbow" hue map. A plain HSV wheel gives red to
+# yellow only a sixth of the circle and lets cyan, blue and magenta swallow the
+# rest, so a rainbow on LEDs looks mostly blue. This map gives red, orange and
+# yellow three eighths of the wheel and balances the brightness of each stop.
+_STOPS = (
+    (255, 0, 0),      # 0   red
+    (171, 85, 0),     # 32  orange
+    (171, 171, 0),    # 64  yellow
+    (0, 255, 0),      # 96  green
+    (0, 171, 85),     # 128 aqua
+    (0, 0, 255),      # 160 blue
+    (85, 0, 171),     # 192 purple
+    (171, 0, 85),     # 224 pink
+    (255, 0, 0),      # 256 red again
+)
+
+
+def _build_rainbow():
+    t = []
+    for h in range(256):
+        k, f = h >> 5, h & 31
+        a, b = _STOPS[k], _STOPS[k + 1]
+        r = a[0] + (b[0] - a[0]) * f // 32
+        g = a[1] + (b[1] - a[1]) * f // 32
+        bl = a[2] + (b[2] - a[2]) * f // 32
+        t.append((r << 16) | (g << 8) | bl)
+    return t
+
+
+_RAINBOW = _build_rainbow()
+
+
+def hsv(h, s=255, v=255):
+    """Rainbow-balanced hue (see above); h, s, v all 0-255."""
+    c = _RAINBOW[int(h) & 255]
+    if s >= 255 and v >= 255:
+        return c
+    if s <= 0:
+        return v * 0x010101
+    floor = (v * (255 - s)) >> 8
+    amp = v - floor
+    r = (((c >> 16) & 255) * amp >> 8) + floor
+    g = (((c >> 8) & 255) * amp >> 8) + floor
+    b = ((c & 255) * amp >> 8) + floor
+    return (r << 16) | (g << 8) | b
 
 
 def wheel(pos):

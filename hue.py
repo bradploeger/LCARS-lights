@@ -16,7 +16,7 @@ import socket
 import time
 import asyncio
 import patterns
-from colors import hsv, to_hex
+from colors import hsv_spectrum, to_hex
 
 SSDP_ADDR = "239.255.255.250"
 SSDP_PORT = 1900
@@ -205,7 +205,7 @@ def _set_state(idx, body):
             _light["hue"] = int(body.get("hue", _light["hue"]))
             _light["sat"] = int(body.get("sat", _light["sat"]))
             _light["mode"] = "hs"
-            color = hsv(_light["hue"] * 255 // 65535, min(255, _light["sat"]), 255)
+            color = hsv_spectrum(_light["hue"] * 255 // 65535, min(255, _light["sat"]), 255)
         elif "xy" in body:
             _light["xy"] = [float(body["xy"][0]), float(body["xy"][1])]
             _light["mode"] = "xy"
